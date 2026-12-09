@@ -6,8 +6,8 @@
   ![macOS](https://img.shields.io/badge/macOS-15%2B-blue)
   ![Swift](https://img.shields.io/badge/Swift-6.0-orange)
   ![License](https://img.shields.io/badge/license-MIT-green)
-  ![Version](https://img.shields.io/badge/version-0.3.0-brightgreen)
-  [![Download](https://img.shields.io/badge/Download-v0.3.0-blue?style=flat-square)](https://github.com/Xpycode/LLM-UsageStatus/releases/latest)
+  ![Version](https://img.shields.io/badge/version-0.4.0-brightgreen)
+  [![Download](https://img.shields.io/badge/Download-v0.4.0-blue?style=flat-square)](https://github.com/Xpycode/LLM-UsageStatus/releases/latest)
   [![Homebrew](https://img.shields.io/badge/Homebrew-Install-FBB040?logo=homebrew&logoColor=white)](#install-with-homebrew)
   ![Downloads](https://img.shields.io/github/downloads/Xpycode/LLM-UsageStatus/total?style=flat-square)
 
@@ -15,20 +15,11 @@
   <img src="github/screenshots/panel.png" alt="The LLM Usage Status panel: Codex and Claude Code sections with pace gauges and a Fable gauge" width="386">
 </div>
 
-## What's New in Version 0.3.0
+## What's New in Version 0.4.0
 
-- **Automatic updates** — the app checks for a new version once a day and offers it in an alert;
-  nothing installs until you choose **Install Update**. **Check for Updates…** is in the right-click
-  menu, and Settings has a new **Updates** section.
-- **Pace gauges** — each limit is a round gauge: the outer ring is usage left, the inner pie is time
-  left, and the ring turns orange when you are behind pace. Hover a gauge for its countdown, reset
-  time and pace verdict.
-- **Claude's weekly limit gets its own headline** — the Claude Code section shows the 5-hour and the
-  7-day limit as two headlines, each with its own gauge.
-- **Fable allowance** — on plans where Claude reports a separate Fable allowance, a smaller gauge
-  beside the 7-day gauge shows how much of it is left.
-- **Codex 5-hour headline** — with **Show 5-hour limit** on, Codex shows the 5-hour limit as a
-  second headline. The toggle no longer hides Claude's 5-hour meter.
+- **Collapsed Codex credits** — optionally keep the balance visible without expanding the card.
+- **Spending estimates** — see observed credit spending over the last hour and 24 hours, plus a projected hourly/daily budget until the weekly reset.
+- **Local usage history** — retain up to 30 days of provider observations for future trends, with source, estimate and comparison-boundary metadata. No background polling or history chart is added.
 
 See the [CHANGELOG](CHANGELOG.md) for every release.
 
@@ -88,7 +79,7 @@ anywhere else dismisses it; drag the panel to move it. Opening the panel
 refreshes usage. Right-click the panel for section preferences, Settings,
 Check for Updates…, Help, Restart, Send Feedback…, Leave a Tip, and Quit.
 
-### Codex credit tracking (unreleased)
+### Codex credit tracking
 
 In Settings → Providers, **Show Codex credits when collapsed** keeps the balance
 visible without expanding the card. The choice is saved and defaults to off.
@@ -103,7 +94,7 @@ and top-ups between readings can hide spending. These are estimates, not billing
 records. History is kept locally for up to 30 days of observations and resets
 when the Codex account changes.
 
-### Local usage history (unreleased)
+### Local usage history
 
 Every provider refresh records its result locally: a successful refresh saves the full
 section (including expanded details, numeric gauges, resets and estimate labels), with
@@ -238,8 +229,8 @@ Download the notarized disk image from
 [apps site](https://apps.lucesumbrarum.com/dl.php?app=llm-usagestatus)
 (macOS 15 or newer, Apple silicon and Intel).
 
-SHA-256 of `LLM-UsageStatus-0.3.0.dmg`:
-`29701e0cb31e86c7fbb85de88abbe462fb254dde814a14bd7b230b43999dd0b0`
+SHA-256 of `LLM-UsageStatus-0.4.0.dmg`:
+`532741e3ff507b0b37da7f7f37610c239d49c18647c8e33e0fbe30af4bad0ef4`
 
 1. Optionally check the download: `shasum -a 256 <file>` should print the value above.
 2. Quit any older copy of LLM Usage Status normally.

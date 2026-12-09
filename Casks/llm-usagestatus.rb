@@ -1,6 +1,6 @@
 cask "llm-usagestatus" do
-  version "0.3.0"
-  sha256 "29701e0cb31e86c7fbb85de88abbe462fb254dde814a14bd7b230b43999dd0b0"
+  version "0.4.0"
+  sha256 "532741e3ff507b0b37da7f7f37610c239d49c18647c8e33e0fbe30af4bad0ef4"
 
   url "https://github.com/Xpycode/LLM-UsageStatus/releases/download/v#{version}/LLM-UsageStatus-#{version}.dmg"
   name "LLM Usage Status"

@@ -6,6 +6,21 @@
     <description>Release feed for LLM Usage Status, a dockless macOS HUD that shows usage for Codex, Claude Code and Mistral Vibe.</description>
     <language>en</language>
     <item>
+      <title>Version 0.4.0</title>
+      <pubDate>Wed, 09 Dec 2026 21:50:45 +0000</pubDate>
+      <sparkle:version>400</sparkle:version>
+      <sparkle:shortVersionString>0.4.0</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+      <description><![CDATA[<h3>Added</h3>
+<ul>
+<li>Local 30-day observation history for all three providers, recorded on refresh with   full display snapshots, numeric quantities, source/estimate metadata and separate   failure events. Records mark reset/top-up/source/account boundaries and are capped   at 10,000 per provider; no background polling or history chart is introduced.</li>
+<li>Saved Settings toggle to show Codex credits in the collapsed card.</li>
+<li>Expanded Codex spending estimates for the last hour and 24 hours, with observed coverage,   plus a projected hourly/daily budget until the weekly reset. Spending history stays local,   is bounded to 30 days on refresh, and is isolated by hashed account scope.</li>
+</ul>]]></description>
+      <sparkle:fullReleaseNotesLink>https://github.com/Xpycode/LLM-UsageStatus/releases/tag/v0.4.0</sparkle:fullReleaseNotesLink>
+      <enclosure url="https://github.com/Xpycode/LLM-UsageStatus/releases/download/v0.4.0/LLM-UsageStatus-0.4.0.dmg" length="4592282" type="application/octet-stream" sparkle:edSignature="Gsh2XGVP0o6bdB5arjA5j8YFcw5GLiw8rsf3hNZ+MlUszXDfzGptKbiFqoz7Tm4ohFw0ntc/tyo5z8a0Q/yeBQ=="/>
+    </item>
+    <item>
       <title>Version 0.3.0</title>
       <pubDate>Sun, 15 Nov 2026 18:20:40 +0000</pubDate>
       <sparkle:version>300</sparkle:version>
