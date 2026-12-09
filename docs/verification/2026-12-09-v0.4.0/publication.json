@@ -1,0 +1,20 @@
+{
+  "version": "0.4.0",
+  "build": 400,
+  "releaseURL": "https://github.com/Xpycode/LLM-UsageStatus/releases/tag/v0.4.0",
+  "sourceCommit": "479c77c115f167130f360625661b4e6b43d66497",
+  "publicationCommit": "394332b4702bc0781e5c88fcba28380303c1c202",
+  "websiteCommit": "e895ea7",
+  "dmgSHA256": "532741e3ff507b0b37da7f7f37610c239d49c18647c8e33e0fbe30af4bad0ef4",
+  "bytes": 4592282,
+  "verification": {
+    "GitHub": "downloaded bytes match",
+    "Sparkle": "live feed 0.4.0/400; DMG signature matches embedded public key",
+    "Homebrew": "style, online audit, livecheck and fetch passed; fetched checksum matches",
+    "website": "5 files verified canonical and cache-busted plus dl.php redirect/download; see website-publication.json",
+    "liveUpdate": "User screenshots show 0.3.0 offer, download, install-ready and 0.4.0 (400) Settings",
+    "installedApp": "0.4.0/400, executable SHA-256 e6baff9a18d26a7236d8b4e8e6ef0836ffbea9b60bc7e23da909d57dc84eda2b matches release; deep strict signature, staple and Gatekeeper pass",
+    "CI": "run 57 succeeded on publication commit"
+  },
+  "scope": "No user-desktop control. Atlas helper apps closed, old test installation removed; local preview server stopped. Unrelated website edits preserved."
+}

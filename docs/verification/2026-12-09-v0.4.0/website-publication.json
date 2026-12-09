@@ -1,0 +1,61 @@
+{
+  "version": "0.4.0",
+  "checks": [
+    {
+      "url": "https://apps.lucesumbrarum.com/downloads/llm-usagestatus.dmg",
+      "bytes": 4592282,
+      "sha256": "532741e3ff507b0b37da7f7f37610c239d49c18647c8e33e0fbe30af4bad0ef4"
+    },
+    {
+      "url": "https://apps.lucesumbrarum.com/downloads/llm-usagestatus.dmg?verified=llm040",
+      "bytes": 4592282,
+      "sha256": "532741e3ff507b0b37da7f7f37610c239d49c18647c8e33e0fbe30af4bad0ef4"
+    },
+    {
+      "url": "https://apps.lucesumbrarum.com/apps/llm-usagestatus.html",
+      "bytes": 15889,
+      "sha256": "dfca79be95fa7dc326de3f159f5538a87303aa5a892ddc42b02929b8dc81cc36"
+    },
+    {
+      "url": "https://apps.lucesumbrarum.com/apps/llm-usagestatus.html?verified=llm040",
+      "bytes": 15889,
+      "sha256": "dfca79be95fa7dc326de3f159f5538a87303aa5a892ddc42b02929b8dc81cc36"
+    },
+    {
+      "url": "https://apps.lucesumbrarum.com/llm-usagestatus/changelog.html",
+      "bytes": 7331,
+      "sha256": "89ac899c1ac3081e34c722df879941b8c0a7259107b62370ed802bf43c933b8f"
+    },
+    {
+      "url": "https://apps.lucesumbrarum.com/llm-usagestatus/changelog.html?verified=llm040",
+      "bytes": 7331,
+      "sha256": "89ac899c1ac3081e34c722df879941b8c0a7259107b62370ed802bf43c933b8f"
+    },
+    {
+      "url": "https://apps.lucesumbrarum.com/sitemap.xml",
+      "bytes": 6399,
+      "sha256": "fe684ebd900ffcd9d65c554838aa55587596b3cbe8052d2e9f6153056dc806b2"
+    },
+    {
+      "url": "https://apps.lucesumbrarum.com/sitemap.xml?verified=llm040",
+      "bytes": 6399,
+      "sha256": "fe684ebd900ffcd9d65c554838aa55587596b3cbe8052d2e9f6153056dc806b2"
+    },
+    {
+      "url": "https://apps.lucesumbrarum.com/apps.json",
+      "bytes": 17273,
+      "sha256": "8332ad744816f0053be78cca2131aeed229abc4286872a6293e5610712825211"
+    },
+    {
+      "url": "https://apps.lucesumbrarum.com/apps.json?verified=llm040",
+      "bytes": 17273,
+      "sha256": "8332ad744816f0053be78cca2131aeed229abc4286872a6293e5610712825211"
+    },
+    {
+      "url": "https://apps.lucesumbrarum.com/dl.php?app=llm-usagestatus",
+      "finalURL": "https://apps.lucesumbrarum.com/downloads/llm-usagestatus.dmg",
+      "bytes": 4592282,
+      "sha256": "532741e3ff507b0b37da7f7f37610c239d49c18647c8e33e0fbe30af4bad0ef4"
+    }
+  ]
+}
