@@ -42,7 +42,8 @@ struct UsageStatusView: View {
             }
             ForEach(enabledStores, id: \.providerID) { store in
                 ProviderSectionView(store: store, now: now,
-                                    showFiveHourLimit: preferences.showCodexFiveHourLimit)
+                                    showFiveHourLimit: preferences.showCodexFiveHourLimit,
+                                    showCreditsWhenCollapsed: preferences.showCodexCreditsWhenCollapsed)
             }
         }
         .fixedSize(horizontal: false, vertical: true)
@@ -74,7 +75,7 @@ struct UsageStatusView: View {
                 date <= now && !requestedRenewals.contains(Self.renewalKey(provider: store.providerID, date: date))
             }
             guard !passed.isEmpty else { continue }
-            if store.refresh() != nil {
+            if store.refresh(trigger: .resetDeadline) != nil {
                 requestedRenewals.formUnion(
                     passed.map { Self.renewalKey(provider: store.providerID, date: $0) })
             }
@@ -94,12 +95,14 @@ struct ProviderSectionView: View {
     @ObservedObject var store: UsageStore
     let now: Date
     let showFiveHourLimit: Bool
+    let showCreditsWhenCollapsed: Bool
     @State private var expanded: Bool
 
-    init(store: UsageStore, now: Date, showFiveHourLimit: Bool, expanded: Bool = false) {
+    init(store: UsageStore, now: Date, showFiveHourLimit: Bool, showCreditsWhenCollapsed: Bool = false, expanded: Bool = false) {
         _store = ObservedObject(wrappedValue: store)
         self.now = now
         self.showFiveHourLimit = showFiveHourLimit
+        self.showCreditsWhenCollapsed = showCreditsWhenCollapsed
         _expanded = State(initialValue: expanded)
     }
 
@@ -149,6 +152,11 @@ struct ProviderSectionView: View {
                 }
             }
             if !expanded {
+                if store.providerID == "codex", showCreditsWhenCollapsed,
+                   let credits = section.rows.first(where: { $0.id == "credits" }) {
+                    Text("\(credits.label): \(credits.value)")
+                        .font(.subheadline.weight(.semibold))
+                }
                 // Collapsed sections keep their secondary windows visible in
                 // small — headlines show only the primary windows.
                 ForEach(secondaryMeters(section)) { meter in
@@ -166,6 +174,12 @@ struct ProviderSectionView: View {
                 }
                 ForEach(section.rows) { row in
                     SectionRowView(row: row)
+                }
+                if store.providerID == "codex",
+                   let weekly = section.headlines.first(where: { $0.id == "weekly" }),
+                   let quote = SectionHeadlineView.dailyQuote(weekly, now: now) {
+                    SectionRowView(row: SectionRow(id: "credit-budget", label: "Budget until weekly reset",
+                                                   value: quote, isEstimate: true))
                 }
                 ForEach(visibleDeadlines(section)) { deadline in
                     SectionDeadlineView(deadline: deadline, now: now,
@@ -433,10 +447,11 @@ private struct SectionHeadlineView: View {
         guard days > 0 else { return nil }
         let perDay = budget.amount / days
         let value = perDay.formatted(.number.notation(.compactName).locale(.current))
+        let perHour = (perDay / 24).formatted(.number.precision(.fractionLength(0...2)).locale(.current))
         let tail = headline.dailyBudget?.isEstimate == true ? " est." : ""
         return budget.unitText == "$"
             ? "≈ $\(value)/day\(tail)"
-            : "≈ \(value) \(budget.unitText)/day\(tail)"
+            : "≈ \(perHour) \(budget.unitText)/hour · \(value)/day\(tail)"
     }
 }
 

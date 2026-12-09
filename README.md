@@ -88,6 +88,41 @@ anywhere else dismisses it; drag the panel to move it. Opening the panel
 refreshes usage. Right-click the panel for section preferences, Settings,
 Check for Updates…, Help, Restart, Send Feedback…, Leave a Tip, and Quit.
 
+### Codex credit tracking (unreleased)
+
+In Settings → Providers, **Show Codex credits when collapsed** keeps the balance
+visible without expanding the card. The choice is saved and defaults to off.
+Expand Codex for estimated credits spent in the last hour and 24 hours, plus an
+hourly/daily spending budget until the weekly reset. The budget is a projection,
+not a statement that purchased credits expire or renew at that reset.
+
+Spending starts with new observations and updates when usage refreshes (normally
+when the panel opens). Balance drops are spread evenly between readings; partial
+coverage is shown. Top-ups/refunds and gaps over a day leave unmeasured intervals,
+and top-ups between readings can hide spending. These are estimates, not billing
+records. History is kept locally for up to 30 days of observations and resets
+when the Codex account changes.
+
+### Local usage history (unreleased)
+
+Every provider refresh records its result locally: a successful refresh saves the full
+section (including expanded details, numeric gauges, resets and estimate labels), with
+unformatted numeric quantities and source information alongside it. Failures are separate
+events without copied stale values. Each record distinguishes the observation time from
+the timestamp of the underlying data and identifies why the refresh happened.
+
+History is kept for up to 30 days, pruned when that provider refreshes, with a limit of
+10,000 events per provider. There is no background polling. Account/source changes,
+resets, top-ups, decreasing cumulative counters and budget changes are flagged so they
+can be excluded from future trend calculations. Codex uses a hashed account scope;
+Claude's current endpoint reader exposes no stable account ID, so identity is explicitly
+unknown. Local-log totals describe this Mac's logs, not a billing account.
+
+This records data for later trends; it does not add a history chart or new cross-provider
+rate forecasts. The existing Codex credit estimates continue to use numeric balance
+observations. Corrupt or newer-format history files are left untouched and failures to
+save history do not prevent the HUD from displaying fresh values.
+
 ### Settings
 
 Open Settings from the panel's right-click menu, or press **Command-Comma**
@@ -242,7 +277,10 @@ app container. A provider turned off in Settings is not read at all. Saved
 locally: which providers are on, the per-provider display toggles, the Vibe
 budget, the shortcut, window positions, and the last-seen usage values for
 each provider (`~/Library/Application Support/LLM-UsageStatus/last-sections.json`,
-so a relaunch can show them with their timestamps; no credentials).
+so a relaunch can show them with their timestamps; no credentials). Codex credit
+observations (balances, timestamps and a hashed account scope) are also stored in
+`codex-credit-history.json` in the same folder; no raw account IDs or tokens. Full provider
+observations are stored in the `history` subfolder (`codex.json`, `claude.json`, `vibe.json`).
 
 ## Caveats
 

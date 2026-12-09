@@ -8,6 +8,10 @@ jobs:
         working-directory: 01_Project
     steps:
       - uses: actions/checkout@v5
+      - name: Check Codex credit history
+        run: bash ../scripts/checks/check-codex-credit-history.sh
+      - name: Check provider usage history
+        run: bash ../scripts/checks/check-usage-history.sh
       - run: brew install xcodegen
       - run: xcodegen generate
       - run: xcodebuild -project LLM-UsageStatus.xcodeproj -scheme LLM-UsageStatus -destination 'platform=macOS' test

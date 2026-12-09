@@ -21,7 +21,10 @@ struct ClaudeUsageProvider: Provider {
 
     func refresh() async -> ProviderSectionState {
         do {
-            return .populated(Self.section(for: try await oauthService.fetch()))
+            var section = Self.section(for: try await oauthService.fetch())
+            // Usage endpoint exposes no stable account identifier; do not infer one from a token.
+            section.historyContext = UsageHistoryContext(source: .claudeEndpoint)
+            return .populated(section)
         } catch is CancellationError {
             return .unavailable
         } catch let error as ClaudeOAuthUsageService.FetchError where error.isLocalOnly {
@@ -37,7 +40,15 @@ struct ClaudeUsageProvider: Provider {
         case .notDetected:
             return .notDetected
         case .summarized(let summary):
-            return .populated(Self.section(for: summary, fallbackHint: hint))
+            var section = Self.section(for: summary, fallbackHint: hint)
+            section.historyContext = UsageHistoryContext(source: .claudeLocalLogs, metrics: [
+                .init(id: "sessions", value: Decimal(summary.sessions.count), unit: "sessions", kind: .rollingWindow, isEstimate: true, windowSeconds: 604800),
+                .init(id: "input-tokens", value: Decimal(summary.totals.inputTokens), unit: "tokens", kind: .rollingWindow, isEstimate: true, windowSeconds: 604800),
+                .init(id: "output-tokens", value: Decimal(summary.totals.outputTokens), unit: "tokens", kind: .rollingWindow, isEstimate: true, windowSeconds: 604800),
+                .init(id: "cache-creation-tokens", value: Decimal(summary.totals.cacheCreationInputTokens), unit: "tokens", kind: .rollingWindow, isEstimate: true, windowSeconds: 604800),
+                .init(id: "cache-read-tokens", value: Decimal(summary.totals.cacheReadInputTokens), unit: "tokens", kind: .rollingWindow, isEstimate: true, windowSeconds: 604800),
+            ])
+            return .populated(section)
         }
     }
 

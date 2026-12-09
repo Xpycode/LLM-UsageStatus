@@ -16,7 +16,13 @@ Sign-in tokens are read in memory when needed. They are never stored, logged or 
 
 ## What is stored
 
-Your display preferences are saved: which providers are on, the Codex 5-hour toggle, the Vibe budget and reset day, your chosen shortcut and window positions. The app also keeps the last-seen usage values for each provider in `~/Library/Application Support/LLM-UsageStatus/last-sections.json`, so that after a relaunch the panel can show them, with their timestamps, until the next refresh. No credentials and no longer history are stored.
+Your display preferences are saved: which providers are on, the Codex 5-hour and collapsed-credit toggles, the Vibe budget and reset day, your chosen shortcut and window positions. The app also keeps the last-seen usage values for each provider in `~/Library/Application Support/LLM-UsageStatus/last-sections.json`, so that after a relaunch the panel can show them, with their timestamps, until the next refresh. Codex also stores up to 30 days of balance observations (capped at 10,000 readings), timestamps and a hashed account scope in `codex-credit-history.json` in the same folder. Observations are pruned on refresh and replaced when the account changes. No credentials or raw account IDs are stored.
+
+## Usage history
+
+Each provider refresh saves its successful display snapshot locally, including expanded details, gauges, resets, estimate labels, source information and numeric quantities. Failures are separate events with no copied stale values. The observation time and the underlying data timestamp are stored separately. Opening the panel triggers a refresh; no background polling is added.
+
+Files `codex.json`, `claude.json` and `vibe.json` in the app's `history` subfolder hold up to 30 days of observations, pruned when that provider refreshes, capped at 10,000 events each. Reset, top-up, source and known account-change boundaries are marked. Codex account IDs are hashed; Claude account identity is unknown to the current usage reader. Local-log totals belong to this Mac's logs. No credentials, raw account IDs or raw API responses are saved. This history prepares data for future trends; there is no history chart yet.
 
 ## What is sent over the network
 

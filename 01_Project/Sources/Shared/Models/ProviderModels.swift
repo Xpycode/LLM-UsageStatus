@@ -91,6 +91,7 @@ struct ProviderSection: Equatable, Sendable, Codable {
     let note: SectionNote?
     /// When the provider produced these values.
     let lastUpdated: Date
+    var historyContext: UsageHistoryContext? = nil
 
     init(rows: [SectionRow] = [], meters: [SectionMeter] = [], deadlines: [SectionDeadline] = [],
          headlines: [SectionHeadline] = [], glanceLine: SectionGlanceLine? = nil,
@@ -105,7 +106,7 @@ struct ProviderSection: Equatable, Sendable, Codable {
     }
 
     private enum CodingKeys: String, CodingKey {
-        case rows, meters, deadlines, headlines, glanceLine, note, lastUpdated
+        case rows, meters, deadlines, headlines, glanceLine, note, lastUpdated, historyContext
         /// Single-headline key written by 0.2.2; decoded, never encoded.
         case legacyHeadline = "headline"
     }
@@ -131,6 +132,7 @@ struct ProviderSection: Equatable, Sendable, Codable {
         glanceLine = try container.decodeIfPresent(SectionGlanceLine.self, forKey: .glanceLine)
         note = try container.decodeIfPresent(SectionNote.self, forKey: .note)
         lastUpdated = try container.decode(Date.self, forKey: .lastUpdated)
+        historyContext = try container.decodeIfPresent(UsageHistoryContext.self, forKey: .historyContext)
     }
 
     func encode(to encoder: Encoder) throws {
@@ -142,6 +144,7 @@ struct ProviderSection: Equatable, Sendable, Codable {
         try container.encodeIfPresent(glanceLine, forKey: .glanceLine)
         try container.encodeIfPresent(note, forKey: .note)
         try container.encode(lastUpdated, forKey: .lastUpdated)
+        try container.encodeIfPresent(historyContext, forKey: .historyContext)
     }
 }
 

@@ -4,6 +4,40 @@ Durable, project-specific decisions. Newest first.
 
 ---
 
+## 2026-12-09 — Local refresh history with explicit measurement boundaries
+
+**Context:** the user wanted Codex credits visible without expanding, then both observed credit
+spending and a spending budget, followed by history for all displayed provider data so future
+calculations have more evidence than the latest snapshot.
+
+**Choice:** keep a saved off-by-default collapsed-credit checkbox. Show estimated last-hour/day
+credit spending and the projected hourly/daily budget until weekly reset in expanded detail.
+Record each existing provider refresh in local versioned JSON: successful normalized snapshots,
+unformatted numeric metrics, source/estimate flags, observation/source timestamps and trigger.
+Failure events contain no copied stale section. Retain up to 30 days on provider refresh, capped
+at 10,000 entries per provider. Keep existing polling behavior unchanged.
+
+**Alternatives considered:** retain only latest values (insufficient history); add background
+polling (additional requests outside the requested panel-triggered workflow); store raw API
+responses (unnecessary data exposure); infer identity or parse localized labels (unsafe basis
+for comparison). The existing Codex numeric observation store is retained for the already
+accepted spending calculation, with retention aligned to 30 days.
+
+**Rationale:** preserve useful evidence without credentials or raw response payloads, and keep
+provider failures isolated. Mark source/account changes, reset/top-up/counter/budget boundaries,
+failed-refresh gaps and clock rollback rather than treating every delta as consumption. Hash the
+stable Codex account identifier. Claude's reader exposes no stable account ID, so its identity
+remains explicitly unknown. Local logs describe this Mac's files, not a billing account.
+
+**Consequences:** credit spending is an estimate based on evenly distributed balance drops;
+top-ups and sparse readings can conceal usage. Partial coverage is labeled. Budget is arithmetic,
+not a claim that credits expire at weekly reset. Corrupt/new-schema archives are preserved and
+logging failure does not block the HUD. History collection prepares future trends; no history
+chart or new cross-provider forecast is included. User accepted both feature builds; final code
+review, full test run and release distribution gates remain open.
+
+---
+
 ## 2026-11-15 — HUD hover tips: own tip panel instead of `.help`; no bars that repeat a gauge
 
 **Context:** after the pace gauge moved countdown and pace into tooltips, no tooltip appeared

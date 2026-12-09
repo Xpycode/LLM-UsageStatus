@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- Local 30-day observation history for all three providers, recorded on refresh with
+  full display snapshots, numeric quantities, source/estimate metadata and separate
+  failure events. Records mark reset/top-up/source/account boundaries and are capped
+  at 10,000 per provider; no background polling or history chart is introduced.
+
+- Saved Settings toggle to show Codex credits in the collapsed card.
+- Expanded Codex spending estimates for the last hour and 24 hours, with observed coverage,
+  plus a projected hourly/daily budget until the weekly reset. Spending history stays local,
+  is bounded to 30 days on refresh, and is isolated by hashed account scope.
+
 ## [0.3.0] - 2026-11-15
 
 ### Added

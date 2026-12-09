@@ -61,7 +61,30 @@ struct VibeUsageProvider: Provider {
     func refresh() async -> ProviderSectionState {
         let report = await aggregator.scan()
         guard report.detected else { return .notDetected }
-        return .populated(Self.section(for: report, budget: Self.budget(from: defaults)))
+        let budget = Self.budget(from: defaults)
+        var section = Self.section(for: report, budget: budget)
+        var metrics: [UsageHistoryContext.Metric] = [
+            .init(id: "sessions", value: Decimal(report.rootSessionCount), unit: "sessions", kind: .cumulative),
+            .init(id: "tokens-total", value: Decimal(Self.totalTokens(report.totals)), unit: "tokens", kind: .cumulative),
+            .init(id: "tokens-24h", value: Decimal(Self.totalTokens(report.last24Hours.combined)), unit: "tokens", kind: .rollingWindow,
+                  isEstimate: !report.last24Hours.unattributed.isEmpty, windowSeconds: 86400),
+            .init(id: "tokens-7d", value: Decimal(Self.totalTokens(report.last7Days.combined)), unit: "tokens", kind: .rollingWindow,
+                  isEstimate: !report.last7Days.unattributed.isEmpty, windowSeconds: 604800),
+        ]
+        if let cost = Self.costEstimate(for: report.sessions) {
+            metrics.append(.init(id: "estimated-cost", value: cost.total, unit: "USD", kind: .cumulative, isEstimate: true))
+            metrics.append(.init(id: "unpriced-sessions", value: Decimal(cost.unpricedSessions), unit: "sessions", kind: .inventory))
+        }
+        if let cost = Self.costEstimate(for: report.last24Hours.sessionTotals) {
+            metrics.append(.init(id: "cost-24h", value: cost.total, unit: "USD", kind: .rollingWindow, isEstimate: true, windowSeconds: 86400))
+            metrics.append(.init(id: "unpriced-sessions-24h", value: Decimal(cost.unpricedSessions), unit: "sessions", kind: .rollingWindow, windowSeconds: 86400))
+        }
+        if let budget {
+            metrics.append(.init(id: "budget", value: Decimal(budget.amountUSD), unit: "USD", kind: .configuration))
+            metrics.append(.init(id: "budget-reset-day", value: Decimal(budget.resetDay), unit: "day-of-month", kind: .configuration))
+        }
+        section.historyContext = UsageHistoryContext(source: .vibeLocalLogs, metrics: metrics)
+        return .populated(section)
     }
 
     static func section(for report: VibeUsageReport, budget: VibeBudget? = nil,

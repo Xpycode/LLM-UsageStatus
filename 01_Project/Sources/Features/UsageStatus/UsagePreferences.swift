@@ -8,6 +8,7 @@ import Foundation
 /// `VibeUsageProvider` reads them directly from UserDefaults.
 @MainActor
 final class UsagePreferences: ObservableObject {
+    private static let codexCollapsedCreditsKey = "codex.showCreditsWhenCollapsed"
     private static let codexFiveHourKey = "codex.showFiveHourLimit"
 
     /// Provider ids owned by the providers themselves (`Provider.id`); the
@@ -32,6 +33,13 @@ final class UsagePreferences: ObservableObject {
         didSet {
             guard showCodexFiveHourLimit != oldValue else { return }
             defaults.set(showCodexFiveHourLimit, forKey: Self.codexFiveHourKey)
+        }
+    }
+
+    @Published var showCodexCreditsWhenCollapsed: Bool {
+        didSet {
+            guard showCodexCreditsWhenCollapsed != oldValue else { return }
+            defaults.set(showCodexCreditsWhenCollapsed, forKey: Self.codexCollapsedCreditsKey)
         }
     }
 
@@ -61,6 +69,7 @@ final class UsagePreferences: ObservableObject {
         enabledProviderIDs = Set(Self.providerIDs.filter {
             defaults.object(forKey: Self.enabledKey($0)) as? Bool ?? true
         })
+        showCodexCreditsWhenCollapsed = defaults.object(forKey: Self.codexCollapsedCreditsKey) as? Bool ?? false
         showCodexFiveHourLimit = defaults.object(forKey: Self.codexFiveHourKey) as? Bool ?? false
         vibeMonthlyBudgetUSD = defaults.object(forKey: UsagePreferenceKeys.vibeMonthlyBudgetUSD) as? Double
         vibeBudgetResetDay = min(max(defaults.object(forKey: UsagePreferenceKeys.vibeBudgetResetDay) as? Int ?? 1, 1), 31)

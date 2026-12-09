@@ -1,6 +1,6 @@
 import Foundation
 
-/// Reads the existing sign-in in memory; neither credentials nor usage are persisted here.
+/// Reads the existing sign-in in memory. Optional credit history stores only a hashed account scope, balances and timestamps.
 struct CodexUsageService: Sendable {
     typealias Transport = @Sendable (URLRequest) async throws -> (Data, URLResponse)
     typealias AuthInput = @Sendable () throws -> Data
@@ -17,6 +17,7 @@ struct CodexUsageService: Sendable {
         }
     }
 
+    let creditHistory: CodexCreditHistory?
     private let transport: Transport
     private let authInput: AuthInput
     private let now: @Sendable () -> Date
@@ -24,14 +25,20 @@ struct CodexUsageService: Sendable {
     init(
         transport: @escaping Transport = CodexUsageService.send,
         authInput: @escaping AuthInput = CodexUsageService.readSignIn,
-        now: @escaping @Sendable () -> Date = { Date() }
+        now: @escaping @Sendable () -> Date = { Date() },
+        creditHistory: CodexCreditHistory? = nil
     ) {
+        self.creditHistory = creditHistory
         self.transport = transport
         self.authInput = authInput
         self.now = now
     }
 
     func fetch() async throws -> UsageSnapshot {
+        try await fetchWithAccount().snapshot
+    }
+
+    func fetchWithAccount() async throws -> (snapshot: UsageSnapshot, accountID: String) {
         let auth: Authentication
         do {
             auth = try JSONDecoder().decode(Authentication.self, from: authInput())
@@ -58,16 +65,16 @@ struct CodexUsageService: Sendable {
             throw FetchError.usageUnavailable
         }
 
-        guard let count = primary.resets.availableCount, count > 0 else { return primary }
+        guard let count = primary.resets.availableCount, count > 0 else { return (primary, auth.tokens.accountID) }
         do {
             let details = try await request(path: "rate-limit-reset-credits", timeout: 8, auth: auth)
-            return UsageResponseDecoder.addingResetDetails(details, to: primary, now: now())
+            return (UsageResponseDecoder.addingResetDetails(details, to: primary, now: now()), auth.tokens.accountID)
         } catch {
             if error is CancellationError || (error as? URLError)?.code == .cancelled {
                 throw CancellationError()
             }
             // Optional enrichment must not turn a successful primary fetch into a failure.
-            return primary
+            return (primary, auth.tokens.accountID)
         }
     }
 

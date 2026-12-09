@@ -1,6 +1,6 @@
 # PROJECT_STATE — LLM-UsageStatus
 
-**Last updated:** 2026-11-15 (0.3.0 released, plan retired; next: pick from the backlog)
+**Last updated:** 2026-12-09 (code reviewed; history checks added to CI; full tests pending)
 
 ## Identity
 
@@ -15,22 +15,23 @@ Developer ID signed, notarized, zero configuration for end users.
 
 ## Now
 
-- **Funnel:** released — 0.3.0 (300) is out (GitHub Release, appcast, Homebrew cask) and installed; the 0.3.0 plan is retired (`docs/plans/2026-11-12-v0.3.0/`). The website (apps.lucesumbrarum.com) serves 0.3.0 too, verified 2026-11-15.
-- **Next:** no active plan — choose the next work from Backlog #14–#17 and #19 (D11 local-run proof) or the Inbox, then `/spec` or `/make-plan`.
-- Running: installed **0.3.0** (pid 69801) from `/Applications/LLM-UsageStatus.app`, identical to `dist/0.3.0`. No test builds remain.
-- 0.2.2 has no updater: 0.2.2 users update once by hand or `brew upgrade`; in-app updates start with 0.3.0.
-- `03_Screenshots/` untracked by choice; on this Mac it is in `.git/info/exclude` so the release scripts' clean-tree check passes.
-- GitHub remote **public since 2026-11-12** (Releases + Homebrew tap `xpycode/llm-usagestatus`) + CI green (295 tests on Xcode 16.4).
+- **Focus:** reviewed the accepted Codex credit display/counters and all-provider 30-day history, including new/untracked files; no confirmed functional or security defects found. Changes are uncommitted and unreleased; no active plan.
+- **Next:** commit/push with user authorization to run the full suite in CI, then `/check ship` before release preparation. Both history checks are now wired into CI and pass locally from its working directory. Remote CI has not run on this revision. 0.4.0 is the proposed next version, not yet assigned.
+- **Acceptance:** user accepted both feature builds on 2026-12-09. Debug build, test-bundle compilation, targeted headless checks and Atlas checks passed; full tests on this revision remain pending.
+- **Release gates:** clean committed source, version/build bump, full test pass, signed/notarized universal Release artifact and smoke test, then GitHub/Sparkle/Homebrew/website updates. No publication authorized yet.
+- **Current public release:** 0.3.0 (300); release/website verified 2026-11-15, not rechecked today. Older CI evidence (295 tests) applies to that release only.
+- **Accepted candidate:** preserved locally in ignored `04_Exports/2026-12-09-history-review/`, with bundle identity and build logs; exact path/checksum in the current handoff. Current user-desktop process state is not verified.
+- **Deferred:** Backlog #14–#17 and #19; five open Inbox items. Keep optional work out of this release review unless a concrete blocker emerges.
 
 ## Recent
 
-- 2026-11-15: **0.3.0 released** — notarized, on GitHub and Homebrew and in the update feed; a test copy updated itself to 0.3.0 through the app; installed in Applications; old test builds cleared.
-- 2026-11-15: **0.3.0 accepted** — the pace gauge ships in 0.3.0 (merged to main, new README screenshots); the user's manual check passed; the panel no longer grows and shrinks on every refresh.
-- 2026-11-15: **Hover tips fixed** — the panel's tooltips never showed because the app is inactive while the panel is up; replaced by the app's own hover tip, and the expanded view no longer repeats a gauge as a bar; user accepted.
-- 2026-11-14: **Pace gauge** — each limit is now a round gauge (outer ring usage left, inner pie time left, orange when behind pace), Fable beside the 7-day gauge, details on hover; on a branch, tooltips still broken.
-- 2026-11-14: **Panel fixes** — expanding or collapsing a section no longer makes the panel jump (it now resizes in the same layout pass); header is the shortcut plus a Settings gear under an underlined title; both confirmed by the user.
+- 2026-12-09: user accepted all new features; release-readiness check identified remaining review/test/distribution gates. Preserved the candidate and logged next session's final code review.
+- 2026-12-09: added 30-day refresh history for all providers, numeric/source metadata, separate failures and comparison boundaries; headless and Atlas checks passed.
+- 2026-12-09: added the saved collapsed-credit toggle, spending estimates and hourly/daily budget; builds, headless checks and Atlas toggle/relaunch/layout checks passed.
+- 2026-11-15: 0.3.0 released through GitHub, Homebrew and Sparkle; installed and website updated.
+- 2026-11-15: pace gauge and inactive-panel hover tips accepted; refresh no longer resizes the panel.
 
 ## Handoff
 
-- Current handoff: `docs/sessions/2026-11-15.md` → **Resume (plan retired)** — 0.3.0 released, plan retired; next: pick from the backlog. Earlier Resume blocks are historical.
+- Current handoff: [2026-12-09 — Review and CI follow-up](sessions/2026-12-09.md#review-and-ci-follow-up) — reviewed features, uncommitted; full tests and release gates pending. Earlier Resume blocks are historical.
 - Decisions: `docs/decisions.md`

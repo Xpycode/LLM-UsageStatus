@@ -143,8 +143,13 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
             return checkbox
         }
 
+        let creditsCheckbox = NSButton(
+            checkboxWithTitle: "Show Codex credits when collapsed",
+            target: self, action: #selector(toggleCodexCollapsedCredits))
+        creditsCheckbox.state = preferences.showCodexCreditsWhenCollapsed ? .on : .off
+
         let sections: [NSView] = [
-            section("Providers", providerRows),
+            section("Providers", providerRows + [creditsCheckbox]),
             section("Startup", [launchCheckbox, launchStatus, loginItemsButton]),
             section("Shortcut", [shortcutTitle, shortcutRow, shortcutMessage]),
             section("Updates", [updatesCheckbox, updatesButton, updatesCaption]),
@@ -212,6 +217,10 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
     }
 
     // MARK: Providers
+
+    @objc private func toggleCodexCollapsedCredits(_ sender: NSButton) {
+        preferences.showCodexCreditsWhenCollapsed = sender.state == .on
+    }
 
     @objc private func toggleProvider(_ sender: NSButton) {
         guard let id = sender.identifier?.rawValue else { return }

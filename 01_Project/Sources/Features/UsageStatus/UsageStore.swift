@@ -23,21 +23,24 @@ final class UsageStore: ObservableObject {
     /// Optional last-known-state persistence; populated sections are written
     /// to it and seed the store at init. The composition root wires one in;
     /// unit tests run without it or on an injected file.
+    private let history: UsageHistory?
     private let cache: SectionStateCache?
 
-    init(provider: any Provider, cache: SectionStateCache? = nil) {
+    init(provider: any Provider, cache: SectionStateCache? = nil, history: UsageHistory? = nil) {
         self.providerID = provider.id
         self.displayName = provider.displayName
         self.fetch = { await provider.refresh() }
+        self.history = history
         self.cache = cache
         seedFromCache()
     }
 
     init(providerID: String, displayName: String, fetch: @escaping @Sendable () async -> ProviderSectionState,
-         cache: SectionStateCache? = nil) {
+         cache: SectionStateCache? = nil, history: UsageHistory? = nil) {
         self.providerID = providerID
         self.displayName = displayName
         self.fetch = fetch
+        self.history = history
         self.cache = cache
         seedFromCache()
     }
@@ -54,14 +57,17 @@ final class UsageStore: ObservableObject {
     /// Returns nil when a refresh is already in flight. The returned task can be
     /// awaited by callers that need completion; ordinary UI actions can ignore it.
     @discardableResult
-    func refresh() -> Task<Void, Never>? {
+    func refresh(trigger: UsageRefreshTrigger = .manual) -> Task<Void, Never>? {
         guard !loading else { return nil }
         loading = true
 
         return Task {
             defer { loading = false }
 
-            switch await fetch() {
+            let result = await fetch()
+            guard !Task.isCancelled else { return }
+            let observedAt = Date()
+            switch result {
             case .populated(let updated):
                 section = updated
                 lastUpdated = updated.lastUpdated
@@ -81,6 +87,7 @@ final class UsageStore: ObservableObject {
                 isStale = section != nil
                 isNotDetected = false
             }
+            await history?.record(providerID: providerID, state: result, trigger: trigger, observedAt: observedAt)
         }
     }
 }

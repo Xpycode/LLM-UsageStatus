@@ -28,12 +28,13 @@ import os
     override init() {
         // Composition root: services conforming to `Provider`, one store per section.
         let providers: [any Provider] = [
-            CodexUsageService(),
+            CodexUsageService(creditHistory: CodexCreditHistory()),
             ClaudeUsageProvider(),
             VibeUsageProvider(),
         ]
         let sectionCache = SectionStateCache()
-        stores = providers.map { UsageStore(provider: $0, cache: sectionCache) }
+        let history = UsageHistory()
+        stores = providers.map { UsageStore(provider: $0, cache: sectionCache, history: history) }
         super.init()
     }
 
@@ -65,7 +66,7 @@ import os
         let added = enabled.subtracting(knownEnabled)
         knownEnabled = enabled
         guard panel.isVisible, !added.isEmpty else { return }
-        enabledStores(in: added).forEach { $0.refresh() }
+        enabledStores(in: added).forEach { $0.refresh(trigger: .providerEnabled) }
     }
 
     private func enabledStores(in enabled: Set<String>) -> [UsageStore] {
@@ -80,7 +81,7 @@ import os
         }
         // Refresh on open: every enabled provider fetches current values independently;
         // a disabled provider is never read or fetched.
-        enabledStores(in: preferences.enabledProviderIDs).forEach { $0.refresh() }
+        enabledStores(in: preferences.enabledProviderIDs).forEach { $0.refresh(trigger: .panelOpen) }
         registerSettingsShortcut()
     }
 
@@ -291,7 +292,7 @@ import os
             self.preferences.vibeMonthlyBudgetUSD = amount
             self.preferences.vibeBudgetResetDay = resetDay
             // The open panel picks the new headline up through the stores.
-            self.enabledStores(in: self.preferences.enabledProviderIDs).forEach { $0.refresh() }
+            self.enabledStores(in: self.preferences.enabledProviderIDs).forEach { $0.refresh(trigger: .settingsChanged) }
         }
     }
 

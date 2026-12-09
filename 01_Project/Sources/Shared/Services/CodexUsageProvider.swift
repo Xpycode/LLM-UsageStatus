@@ -1,4 +1,5 @@
 import Foundation
+import CryptoKit
 
 /// Joins the verbatim Codex port to the normalized provider seam: the snapshot
 /// the service already produces is mapped onto `ProviderSection` rows, meters,
@@ -10,7 +11,20 @@ extension CodexUsageService: Provider {
 
     func refresh() async -> ProviderSectionState {
         do {
-            return .populated(Self.section(for: try await fetch()))
+            let result = try await fetchWithAccount()
+            let usageRows = await creditHistory?.record(result.snapshot, accountID: result.accountID) ?? []
+            var section = Self.section(for: result.snapshot, usageRows: usageRows)
+            var metrics: [UsageHistoryContext.Metric] = []
+            if case .available(let balance) = result.snapshot.credits {
+                metrics.append(.init(id: "credits", value: balance, unit: "credits", kind: .balance))
+            }
+            if let count = result.snapshot.resets.availableCount {
+                metrics.append(.init(id: "reset-passes", value: Decimal(count), unit: "passes", kind: .inventory))
+            }
+            section.historyContext = UsageHistoryContext(source: .codexEndpoint,
+                accountScope: SHA256.hash(data: Data(result.accountID.utf8)).map { String(format: "%02x", $0) }.joined(),
+                metrics: metrics)
+            return .populated(section)
         } catch is CancellationError {
             // A cancelled fetch publishes no values; retained values (if any)
             // remain and the next panel open refreshes again.
@@ -25,7 +39,7 @@ extension CodexUsageService: Provider {
     }
 
     /// Pure snapshot-to-display mapping; no service, clock, or I/O involved.
-    static func section(for snapshot: UsageSnapshot) -> ProviderSection {
+    static func section(for snapshot: UsageSnapshot, usageRows: [SectionRow] = []) -> ProviderSection {
         var meters: [SectionMeter] = []
         var deadlines: [SectionDeadline] = []
 
@@ -92,7 +106,7 @@ extension CodexUsageService: Provider {
             }
         }
 
-        return ProviderSection(rows: rows, meters: meters, deadlines: deadlinesOut,
+        return ProviderSection(rows: rows + usageRows, meters: meters, deadlines: deadlinesOut,
                                headlines: headlines, lastUpdated: snapshot.fetchedAt)
     }
 }
