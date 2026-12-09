@@ -1,0 +1,37 @@
+{
+  "version": "0.4.0",
+  "build": 400,
+  "sourceCommit": "479c77c115f167130f360625661b4e6b43d66497",
+  "architectures": [
+    "x86_64",
+    "arm64"
+  ],
+  "team": "FDMSRXXN73",
+  "appNotarization": {
+    "message": "Processing complete",
+    "id": "81ca8bc6-0f41-468e-a362-97b12ef4429d",
+    "status": "Accepted"
+  },
+  "dmgNotarization": {
+    "message": "Processing complete",
+    "status": "Accepted",
+    "id": "490f5a28-649d-45eb-b405-4abeb1be3169"
+  },
+  "dmgSHA256": "532741e3ff507b0b37da7f7f37610c239d49c18647c8e33e0fbe30af4bad0ef4",
+  "dmgBytes": 4592282,
+  "sparkleSignature": "Verified against SUPublicEDKey embedded in the signed app",
+  "gatekeeper": "App and DMG accepted: Notarized Developer ID",
+  "atlas": [
+    "0.3.0 provider preference retained in 0.4.0",
+    "0.4.0 (400) shown in Settings",
+    "New credit toggle persisted across relaunch",
+    "Two notDetected/panelOpen records per enabled provider, no stale section",
+    "Test toggles restored, task app closed, verified test history files removed"
+  ],
+  "limits": [
+    "Helper has no CLI credentials; successful live readings reuse prior user acceptance and headless checks",
+    "Live Sparkle 0.3.0 -> 0.4.0 download/install test waits for publication",
+    "Website copies are prepared, not deployed or browser-validated"
+  ],
+  "published": false
+}
