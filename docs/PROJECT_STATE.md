@@ -1,6 +1,6 @@
 # PROJECT_STATE — LLM-UsageStatus
 
-**Last updated:** 2026-12-09 (0.4.0 published and verified)
+**Last updated:** 2026-12-09 (pre-clear handoff saved)
 
 ## Identity
 
@@ -10,11 +10,11 @@ Swift/SwiftUI, macOS 15+, XcodeGen, non-sandboxed; Developer ID-signed and notar
 ## Now
 
 - **Current public release:** **0.4.0 (400)**, published 2026-12-09. Universal arm64/x86_64 app and DMG built from `479c77c`; notarized, stapled and Gatekeeper accepted.
-- **Complete:** accepted Codex collapsed-credit toggle/spending estimates and all-provider 30-day observation history; code review; both headless suites and 295 XCTest tests. Publication commit `394332b` CI run [57](https://github.com/Xpycode/LLM-UsageStatus/actions/runs/48415024791) also passed.
 - **Distribution:** [GitHub release](https://github.com/Xpycode/LLM-UsageStatus/releases/tag/v0.4.0), signed Sparkle feed, Homebrew cask and website live. GitHub/Homebrew/website downloads share SHA-256 `532741e3ff507b0b37da7f7f37610c239d49c18647c8e33e0fbe30af4bad0ef4` (4,592,282 bytes). Website source commit `e895ea7`.
 - **Update acceptance:** user supplied screenshots of the live 0.3.0 → 0.4.0 offer/download/install/relaunch and Settings 0.4.0 (400). Installed executable matches the release; signature, staple and Gatekeeper verified read-only. No user-desktop control performed.
 - **Status:** no active plan or remaining 0.4.0 release gate. Release artifacts remain in ignored `dist/0.4.0/`; evidence is tracked in `docs/verification/2026-12-09-v0.4.0/`.
-- **Deferred:** Backlog #14–#17 and #19 and existing Inbox items remain unchanged. No new feature scope selected.
+- **Next:** choose optional backlog work with the user; no new feature scope selected.
+- **Deferred:** 5 open Backlog items (#14–#17, #19) and 5 unplanned Inbox observations/ideas; historical mapped/completed entries remain for reference.
 
 ## Recent
 
@@ -24,6 +24,6 @@ Swift/SwiftUI, macOS 15+, XcodeGen, non-sandboxed; Developer ID-signed and notar
 
 ## Handoff
 
-- Current handoff: [2026-12-09 — 0.4.0 publication complete](sessions/2026-12-09.md#040-publication-complete).
+- Current handoff: [2026-12-09 — Resume after publication](sessions/2026-12-09.md#resume-after-publication).
 - Publication receipt: [0.4.0 evidence](verification/2026-12-09-v0.4.0/publication.json).
 - Decisions: `docs/decisions.md`; backlog: `docs/TASKS.md`.
