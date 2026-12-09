@@ -1,6 +1,6 @@
 # TASKS
 
-- **Standalone change (2026-12-09):** Codex collapsed-credit toggle/counters and all-provider 30-day history accepted by user. Headless/Atlas checks and builds passed. No active plan; next session: final code review, then full tests and release gates. Changes remain uncommitted; 0.4.0 proposed. See `docs/sessions/2026-12-09.md`.
+- **Standalone change (2026-12-09):** Codex collapsed-credit toggle/counters and all-provider 30-day history accepted by user. Headless/Atlas checks and builds passed. No active plan; code review and full CI passed on committed feature revision `a1033bb`. Ship audit completed; user confirmed 0.4.0 (400). Version metadata updated locally; release artifact, signing/notarization, smoke test and distribution remain pending. See `docs/sessions/2026-12-09.md`.
 
 - **Plan (retired 2026-10-29):** `docs/plans/2026-10-29-multi-provider-hud/IMPLEMENTATION_PLAN.md` — **COMPLETE**: 17/17 code tasks, E1 passed, E2 passed (notarized 0.1.0, Apple verdict Accepted, stapled, spctl clean). It stays in place as the permanent execution record.
 - **Plan (retired 2026-11-08):** `docs/plans/2026-11-06-settings-window/IMPLEMENTATION_PLAN.md` — **COMPLETE**: Settings window (launch at login, shortcut rebinding, About), 8/8 tasks (CI 204 green, 288f5ab), E1 passed. It stays in place as the permanent execution record.
