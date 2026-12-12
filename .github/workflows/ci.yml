@@ -14,4 +14,14 @@ jobs:
         run: bash ../scripts/checks/check-usage-history.sh
       - run: brew install xcodegen
       - run: xcodegen generate
-      - run: xcodebuild -project LLM-UsageStatus.xcodeproj -scheme LLM-UsageStatus -destination 'platform=macOS' test
+      - name: Build Debug app for packaged checks
+        run: xcodebuild -project LLM-UsageStatus.xcodeproj -scheme LLM-UsageStatus -configuration Debug -destination 'platform=macOS' -derivedDataPath build/UsageHUD build
+      - name: Check Claude snapshots, capture and provider
+        run: |
+          bash ../scripts/checks/check-claude-snapshot.sh
+          bash ../scripts/checks/check-claude-capture.sh
+          bash ../scripts/checks/check-claude-provider.sh
+      - name: Check bundled Claude capture through history
+        run: bash ../scripts/checks/check-claude-integration.sh
+      - name: Run hosted tests
+        run: xcodebuild -project LLM-UsageStatus.xcodeproj -scheme LLM-UsageStatus -configuration Debug -destination 'platform=macOS' -derivedDataPath build/UsageHUD test

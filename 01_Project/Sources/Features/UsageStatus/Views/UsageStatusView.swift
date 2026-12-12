@@ -271,7 +271,7 @@ struct ProviderSectionView: View {
             }
         }
         if headlines.isEmpty, let glance = section.glanceLine {
-            lines.append(glance.text)
+            lines.append(glance.text + (glance.isEstimate ? " (estimated)" : ""))
         }
         for meter in secondaryMeters(section) {
             lines.append("\(meter.label): \(Int((meter.fractionLeft * 100).rounded()))% left")

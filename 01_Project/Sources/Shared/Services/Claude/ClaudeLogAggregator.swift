@@ -87,6 +87,9 @@ struct ClaudeLogAggregator: Sendable {
                                        cacheCreationInputTokens: 0, cacheReadInputTokens: 0)
         var malformedLines = 0
 
+        // Every subtotal is a subset of this nonnegative, scan-wide sum.
+        // Check before accumulating so even the combined glance total fits.
+        var remaining = Int.max
         for file in files {
             var input = 0, output = 0, cacheCreation = 0, cacheRead = 0
             var lastActivity: Date?
@@ -112,10 +115,20 @@ struct ClaudeLogAggregator: Sendable {
                       message["role"] as? String == "assistant",
                       let usage = message["usage"] as? [String: Any] else { continue }
                 // Unknown usage keys (future fields) are ignored by this extraction.
-                input += Self.integer(usage["input_tokens"]) ?? 0
-                output += Self.integer(usage["output_tokens"]) ?? 0
-                cacheCreation += Self.integer(usage["cache_creation_input_tokens"]) ?? 0
-                cacheRead += Self.integer(usage["cache_read_input_tokens"]) ?? 0
+                let counts = ClaudeTokenTotals(
+                    inputTokens: Self.integer(usage["input_tokens"]) ?? 0,
+                    outputTokens: Self.integer(usage["output_tokens"]) ?? 0,
+                    cacheCreationInputTokens: Self.integer(usage["cache_creation_input_tokens"]) ?? 0,
+                    cacheReadInputTokens: Self.integer(usage["cache_read_input_tokens"]) ?? 0)
+                for count in [counts.inputTokens, counts.outputTokens,
+                              counts.cacheCreationInputTokens, counts.cacheReadInputTokens] {
+                    guard count <= remaining else { return .unavailable }
+                    remaining -= count
+                }
+                input += counts.inputTokens
+                output += counts.outputTokens
+                cacheCreation += counts.cacheCreationInputTokens
+                cacheRead += counts.cacheReadInputTokens
                 lastActivity = max(lastActivity ?? timestamp, timestamp)
             }
 
