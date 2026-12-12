@@ -2,7 +2,7 @@
 
 ## Active plan
 
-[Claude usage without Keychain prompts](plans/2026-12-12-claude-statusline/IMPLEMENTATION_PLAN.md) — Wave 2 tasks 2.1 and 2.2 ready on request. E1 applies to caption placement.
+[Claude usage without Keychain prompts](plans/2026-12-12-claude-statusline/IMPLEMENTATION_PLAN.md) — Wave 3 tasks 3.1 and 3.2 ready on request. Hosted and product acceptance remain open.
 
 ## Previous releases
 
