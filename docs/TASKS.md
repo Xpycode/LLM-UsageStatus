@@ -2,7 +2,11 @@
 
 ## Active plan
 
-[Claude usage without Keychain prompts](plans/2026-12-12-claude-statusline/IMPLEMENTATION_PLAN.md) — Awaiting live Claude confirmation.
+None.
+
+## Completed plans awaiting release
+
+- [Claude usage without Keychain prompts](plans/2026-12-12-claude-statusline/IMPLEMENTATION_PLAN.md) — accepted 2026-12-12, 7/7 tasks and all three gates complete.
 
 ## Previous releases
 
