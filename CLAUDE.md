@@ -15,7 +15,7 @@ xcodebuild -scheme LLM-UsageStatus -configuration Debug -destination 'platform=m
 - Architecture: provider protocol + per-provider services, HUD panel via NSPanel (following CodexUsageStatus)
 - Persistence: display preferences (UserDefaults) plus the last-seen display values per provider
   (`~/Library/Application Support/LLM-UsageStatus/last-sections.json`, via `SectionStateCache`) so
-  a relaunch shows them with timestamps; no credentials, tokens, paths or longer history are stored
+  a relaunch shows them with timestamps; provider history is kept locally for up to 30 days without credentials
 
 ## Project Structure
 
@@ -44,13 +44,19 @@ specs/              # Feature specifications
 - Reassign parent when mutating nested structs
 
 ### Security
-- CLI credentials are read in memory only and never logged or persisted
+- Codex reads `$HOME/.codex/auth.json` in memory. Send authentication headers only to the
+  Codex usage service. Never log or persist credentials.
+- Claude reads `claude-status.json` under `$HOME/Library/Application Support/LLM-UsageStatus`
+  (optional capture), then `$HOME/Library/Application Support/Nudge`. Use the first snapshot
+  with active limits, never merge files, and hide expired windows. Fall back to labeled
+  estimates from `$HOME/.claude/projects`. No Claude Keychain or network access, automatic
+  CLI invocation or settings edits. Disabled providers skip reads. Capture runs independently.
+- Vibe reads the local session store under `$HOME/.vibe/logs/session/unified`.
 - Estimates are always labeled as estimates
 
 ## Critical Rules (Learned the Hard Way)
 
-- Provider asymmetry is real: Codex shows authoritative allowance; Claude and Vibe show
-  locally aggregated usage. Never disguise an estimate as an authoritative value.
+- Claude snapshot save time is local. Never infer server freshness or remaining allowance from logs.
 
 ## Known Issues
 

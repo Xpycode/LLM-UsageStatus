@@ -31,10 +31,14 @@ briefly and registers its global hotkey — treat as an app launch for control-s
 
 ## Project Rules
 
-- Provider data sources are local files owned by each CLI (`~/.codex/auth.json`, `~/.claude/projects/**/*.jsonl`,
-  `~/.vibe/logs/session/unified/*/journal/*.jsonl`) plus the undocumented Codex usage endpoint. Read tokens
-  in memory only; never log, persist, or transmit credentials except the existing bearer header to the
-  Codex usage service.
+- Codex reads `$HOME/.codex/auth.json` in memory. Send authentication headers only to the
+  Codex usage service. Never log or persist credentials.
+- Claude reads `claude-status.json` under `$HOME/Library/Application Support/LLM-UsageStatus`
+  (optional capture), then `$HOME/Library/Application Support/Nudge`. Use the first snapshot
+  with active limits, never merge files, and hide expired windows. Fall back to labeled
+  estimates from `$HOME/.claude/projects`. No Claude Keychain or network access, automatic
+  CLI invocation or settings edits. Disabled providers skip reads. Capture runs independently.
+- Vibe reads the local session store under `$HOME/.vibe/logs/session/unified`.
 - Every provider implements the same `Provider` protocol; the HUD renders one section per provider.
   Additions require a scoped decision first.
 - Estimated values must be visibly labeled as estimates; the panel never presents a guess as an

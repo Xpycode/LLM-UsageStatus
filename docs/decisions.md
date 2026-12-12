@@ -4,6 +4,28 @@ Durable, project-specific decisions. Newest first.
 
 ---
 
+## 2026-12-12 — Use local Claude Code status line limits
+
+Repeated Keychain prompts made the Claude OAuth reader disruptive. The cause remains
+unconfirmed. Remove that credential lookup and the Claude network request entirely,
+including retries. This supersedes the Claude source, sign-in advice and Fable choices
+from October 29, November 6 and November 12. It does not change Codex or Vibe.
+
+Use the first local snapshot with any active window, preferring explicit capture over
+Nudge. Never combine snapshots or infer an account. Nudge's file layout is an observed
+convention. The optional [capture setup](../01_Project/Resources/Help/help-claude-code.md)
+works independently of Nudge and retains only percentages and reset times. The user
+owns installation and removal. Disabling the HUD provider stops reads only.
+
+The [status line](https://code.claude.com/docs/en/statusline) can omit either limit.
+It offers no separate Fable allowance or measurement timestamp. Save time can change
+while idle and other devices' activity may lag. Hide expired gauges immediately.
+Keep labeled local estimates and past history. Suppress obsolete cached gauges and
+sign-in advice on upgrade. Preserve existing refresh triggers and record snapshot
+observations with unknown identity separately from old endpoint data.
+
+---
+
 ## 2026-12-09 — Local refresh history with explicit measurement boundaries
 
 **Context:** the user wanted Codex credits visible without expanding, then both observed credit

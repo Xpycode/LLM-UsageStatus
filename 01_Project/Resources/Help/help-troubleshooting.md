@@ -19,7 +19,7 @@ The provider's command-line tool or its data files are missing. Install the tool
 
 ## "Update failed · showing previous values"
 
-The last refresh failed, and the section is showing the values from the last successful one, with the time they were fetched. Close and reopen the panel to retry. The Codex and Claude usage services are undocumented and may change or be briefly unavailable.
+The last refresh failed, and the section is showing the values from the last successful one, with the time they were fetched. Close and reopen the panel to retry. The Codex usage service may be unavailable. For Claude Code, check that the local snapshot is readable. Expired gauges disappear even during a failed refresh.
 
 ## "An error occurred in retrieving update information"
 
@@ -29,9 +29,9 @@ The app could not reach its update feed on GitHub, for example because you are o
 
 Quit the app, download the latest disk image from GitHub Releases, and drag the app onto your Applications folder again. If you unpack a zip copy of the app yourself, use Finder or `ditto -x -k`, not `unzip`: `unzip` can break the signature of the update component inside the app.
 
-## Claude Code shows "Sign-in expired"
+## Claude Code shows estimates or a missing gauge
 
-Run Claude Code once, then reopen the panel. See Claude Code.
+Reopen the panel after Claude Code replies on this Mac. A session can omit either limit. Check the Claude Code topic for Nudge, optional capture and how to remove an old capture file that takes priority over Nudge.
 
 ## Something looks stuck
 

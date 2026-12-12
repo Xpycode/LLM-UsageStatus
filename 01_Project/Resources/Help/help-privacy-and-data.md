@@ -4,19 +4,19 @@ LLM Usage Status is a display-only utility. It does not change anything in Codex
 
 ## What it reads
 
-- **Codex** — your Codex sign-in file (~/.codex/auth.json), sent only to Codex's usage service to fetch your allowance.
-- **Claude Code** — the sign-in Claude Code keeps in your Keychain, sent only to Claude's usage service, plus your session logs (~/.claude/projects) for local estimates.
-- **Mistral Vibe** — Vibe's local session store (~/.vibe/logs/session/unified): the session journals and the per-session usage counters. No network request is made for Vibe.
+- **Codex** — the app reads `$HOME/.codex/auth.json` and sends the required authentication headers only to Codex's usage service.
+- **Claude Code** — the HUD checks `$HOME/Library/Application Support/LLM-UsageStatus/claude-status.json` and then `$HOME/Library/Application Support/Nudge/claude-status.json`. It uses only rate limits from these files and falls back to local estimates from `$HOME/.claude/projects`. It never requests Claude credentials or contacts Claude's usage service.
+- **Mistral Vibe** — Vibe's local session store (`$HOME/.vibe/logs/session/unified`): the session journals and the per-session usage counters. No network request is made for Vibe.
 
-A provider you turn off in Settings is never read: the app does not open its files, its Keychain item or its usage service.
+Turning a provider off stops the HUD reading its data. Independent scripts can keep saving files. See Claude Code to remove optional capture.
 
 ## Credentials
 
-Sign-in tokens are read in memory when needed. They are never stored, logged or shown by this app. The app never refreshes or modifies them.
+Codex sign-in tokens are read in memory when needed. They are never stored, logged or shown by this app. The app never refreshes or modifies them.
 
 ## What is stored
 
-Your display preferences are saved: which providers are on, the Codex 5-hour and collapsed-credit toggles, the Vibe budget and reset day, your chosen shortcut and window positions. The app also keeps the last-seen usage values for each provider in `~/Library/Application Support/LLM-UsageStatus/last-sections.json`, so that after a relaunch the panel can show them, with their timestamps, until the next refresh. Codex also stores up to 30 days of balance observations (capped at 10,000 readings), timestamps and a hashed account scope in `codex-credit-history.json` in the same folder. Observations are pruned on refresh and replaced when the account changes. No credentials or raw account IDs are stored.
+Your display preferences are saved: which providers are on, the Codex 5-hour and collapsed-credit toggles, the Vibe budget and reset day, your chosen shortcut and window positions. The app also keeps the last-seen usage values for each provider in `$HOME/Library/Application Support/LLM-UsageStatus/last-sections.json`, so that after a relaunch the panel can show them, with their timestamps, until the next refresh. Codex also stores up to 30 days of balance observations (capped at 10,000 readings), timestamps and a hashed account scope in `codex-credit-history.json` in the same folder. Observations are pruned on refresh and replaced when the account changes. No credentials or raw account IDs are stored.
 
 ## Usage history
 
@@ -26,7 +26,7 @@ Files `codex.json`, `claude.json` and `vibe.json` in the app's `history` subfold
 
 ## What is sent over the network
 
-- Usage requests to the Codex and Claude usage services, as described above.
+- Usage requests to the Codex usage service.
 - **Update checks** — once a day while **Check for updates automatically** is on, and whenever you choose **Check for Updates…**, the app downloads this project's release list (appcast.xml) from GitHub. The request names the app and its version; no system information or usage data is sent.
 - **Update downloads** — only after you choose **Install Update**, the app downloads the new version's disk image from GitHub Releases.
 - **Send Feedback…** sends your message to the developer's server only when you submit the form. No logs or usage data are attached.

@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+- Claude Code gauges now use local status line snapshots. The HUD no longer
+  requests Claude Keychain access or refreshes directly from Claude's service.
+  Nudge snapshots work automatically. If you relied on the service alone,
+  [set up optional capture](01_Project/Resources/Help/help-claude-code.md)
+  to restore gauges. Without active limits, local estimates remain available.
+- Other devices' activity may be missing until Claude Code replies on this Mac.
+  The save time describes the local file. Each gauge expires at its own reset.
+  The status line provides no Fable gauge. Existing history is preserved.
+
 ## [0.4.0] - 2026-12-09
 
 ### Added

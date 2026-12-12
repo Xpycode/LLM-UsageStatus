@@ -43,6 +43,31 @@ final class SectionFixtureRenderTests: XCTestCase {
         try await renderAllScenarios(providerID: "claude")
     }
 
+    func testClaudeFixtureProjections() async throws {
+        let now = SectionFixture.now
+        let stale = await SectionFixture.makeStore(for: .fixture("claude", .stale))
+        XCTAssertTrue(stale.isStale)
+        let snapshot = try XCTUnwrap(stale.displaySection(at: now))
+        XCTAssertEqual(snapshot.historyContext?.source, .claudeStatusLine)
+        XCTAssertEqual(snapshot.lastUpdated, now.addingTimeInterval(-60))
+        XCTAssertEqual(snapshot.headlines.map(\.fractionLeft), [0.8, 0.35])
+        XCTAssertTrue(snapshot.headlines.allSatisfy { $0.subMeters.isEmpty })
+        let weekly = try XCTUnwrap(stale.displaySection(at: now.addingTimeInterval(3_600)))
+        XCTAssertEqual(weekly.headlines.map(\.fractionLeft), [0.35])
+
+        let expired = await SectionFixture.makeStore(for: SectionFixture.claudeWaiting(expanded: false))
+        let waiting = try XCTUnwrap(expired.displaySection(at: now))
+        XCTAssertTrue(waiting.headlines.isEmpty)
+        XCTAssertEqual(waiting.glanceLine?.text, SectionNote.claudeLimitsUnavailable.text)
+
+        let local = await SectionFixture.makeStore(for: SectionFixture.claudeCollapsedLogs)
+        let logs = try XCTUnwrap(local.displaySection(at: now))
+        XCTAssertEqual(logs.note, .claudeLimitsUnavailable)
+        XCTAssertEqual(logs.glanceLine?.isEstimate, true)
+        XCTAssertFalse(logs.rows.isEmpty)
+        XCTAssertTrue(logs.rows.allSatisfy(\.isEstimate))
+    }
+
     func testVibeSectionStateRenders() async throws {
         try await renderAllScenarios(providerID: "vibe")
     }
@@ -55,6 +80,7 @@ final class SectionFixtureRenderTests: XCTestCase {
                        "\(providerID) fixtures must cover every section state")
         for scenario in scenarios {
             let store = await SectionFixture.makeStore(for: scenario)
+            XCTAssertEqual(store.isStale, scenario.state == .stale, scenario.id)
             guard let png = renderPNG(scenario: scenario, store: store) else {
                 return XCTFail("ImageRenderer produced no renderable image for \(scenario.id)")
             }

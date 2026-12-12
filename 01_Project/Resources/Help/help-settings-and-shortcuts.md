@@ -6,7 +6,7 @@ Open Settings from the right-click menu (**Settings…**), or press **Command-Co
 
 The first section has one checkbox per provider: **Codex**, **Claude Code** and **Mistral Vibe**. All three are on by default, and your choice is remembered across restarts.
 
-- A provider that is off is hidden from the panel, and the app does not read its files, its sign-in or its usage service.
+- A provider that is off is hidden from the panel, and the app does not read its files, its sign-in or its usage service. To stop an optional Claude Code capture script too, follow the removal steps in the Claude Code topic.
 - Its right-click items are hidden too: **Show 5-hour limit** while Codex is off, and **Set Vibe Monthly Budget…** while Mistral Vibe is off.
 - With all three off, the panel shows "All providers are off. Turn them on in Settings."
 - Turning a provider back on while the panel is showing brings its section back and refreshes it.
@@ -15,7 +15,7 @@ The first section has one checkbox per provider: **Codex**, **Claude Code** and 
 
 **Launch at login** opens the app when you log in. The text below it shows the real state, including changes you make in System Settings, General, Login Items.
 
-- The option works only when the app is in an Applications folder (/Applications or ~/Applications). Elsewhere, such as Downloads or a disk image, it is disabled with an explanation.
+- The option works only when the app is in an Applications folder (`/Applications` or `$HOME/Applications`). Elsewhere, such as Downloads or a disk image, it is disabled with an explanation.
 - If macOS needs your approval, the window shows **Open Login Items…**. Use it to approve the app in System Settings.
 
 ## Shortcut

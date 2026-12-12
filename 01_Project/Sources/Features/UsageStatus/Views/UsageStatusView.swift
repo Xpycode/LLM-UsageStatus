@@ -110,7 +110,7 @@ struct ProviderSectionView: View {
         VStack(alignment: .leading, spacing: 14) {
             Text(store.displayName).font(.headline)
 
-            if let section = store.section {
+            if let section = store.displaySection(at: now) {
                 // Retained values stay visible through failed or not-detected
                 // refreshes; the caption cluster below explains their state.
                 sectionContent(section)
@@ -135,10 +135,17 @@ struct ProviderSectionView: View {
 
     @ViewBuilder
     private func sectionContent(_ section: ProviderSection) -> some View {
+        let visibleHeadlines = headlines(in: section)
+        let isSnapshot = section.historyContext?.source == .claudeStatusLine
         VStack(alignment: .leading, spacing: 14) {
             if !visibleHeadlines.isEmpty {
                 ForEach(visibleHeadlines) { headline in
                     SectionHeadlineView(headline: headline, now: now)
+                }
+                if isSnapshot {
+                    Text(Self.snapshotCaption(savedAt: section.lastUpdated, now: now))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                 }
             } else if let glance = section.glanceLine {
                 // No utilization window (e.g. Vibe without a budget): one
@@ -187,30 +194,36 @@ struct ProviderSectionView: View {
                 }
             }
 
-            VStack(alignment: .leading, spacing: 4) {
-                if let note = section.note {
-                    Text(note.text)
+            if !isSnapshot || store.isStale {
+                VStack(alignment: .leading, spacing: 4) {
+                    if let note = section.note {
+                        Text(note.text)
+                    }
+                    if store.isStale {
+                        Text(isSnapshot && visibleHeadlines.isEmpty ? "Update failed" : "Update failed · showing previous values")
+                            .foregroundStyle(.orange)
+                    }
+                    if !isSnapshot, let line = Self.refreshLine(loading: store.loading, lastUpdated: store.lastUpdated) {
+                        Text(line)
+                    }
                 }
-                if store.isStale {
-                    Text("Update failed · showing previous values")
-                        .foregroundStyle(.orange)
-                }
-                if let line = Self.refreshLine(loading: store.loading, lastUpdated: store.lastUpdated) {
-                    Text(line)
-                }
+                .font(.caption)
+                .foregroundStyle(.secondary)
             }
-            .font(.caption)
-            .foregroundStyle(.secondary)
         }
         .contentShape(Rectangle())
         .onTapGesture { expanded.toggle() }
         .hoverTip(tooltip(section))
     }
 
-    private var visibleHeadlines: [SectionHeadline] {
-        store.section.map {
-            SectionVisibility.headlines($0, providerID: store.providerID, showFiveHourLimit: showFiveHourLimit)
-        } ?? []
+    private func headlines(in section: ProviderSection) -> [SectionHeadline] {
+        SectionVisibility.headlines(section, providerID: store.providerID, showFiveHourLimit: showFiveHourLimit)
+    }
+
+    // Status-line timers may save unchanged usage, so this is strictly the file time.
+    nonisolated static func snapshotCaption(savedAt: Date, now: Date) -> String {
+        let today = Calendar.current.isDate(savedAt, inSameDayAs: now)
+        return "Claude snapshot · saved " + savedAt.formatted(date: today ? .omitted : .abbreviated, time: .shortened)
     }
 
     /// Meters without a same-label headline: small lines while collapsed, bars when expanded.
@@ -250,7 +263,7 @@ struct ProviderSectionView: View {
     /// Compact hover summary of the full detail, for glance-without-click.
     private func tooltip(_ section: ProviderSection) -> String {
         var lines: [String] = []
-        let headlines = visibleHeadlines
+        let headlines = headlines(in: section)
         for headline in headlines {
             lines.append("\(headline.windowLabel): \(Int((headline.fractionLeft * 100).rounded()))% left")
             for sub in headline.subMeters {
@@ -268,6 +281,9 @@ struct ProviderSectionView: View {
         }
         for deadline in visibleDeadlines(section) {
             lines.append("\(deadline.label): resets \(deadline.date.formatted(date: .abbreviated, time: .shortened))")
+        }
+        if !headlines.isEmpty, section.historyContext?.source == .claudeStatusLine {
+            lines.append(Self.snapshotCaption(savedAt: section.lastUpdated, now: now))
         }
         return lines.joined(separator: "\n")
     }

@@ -15,11 +15,11 @@ import SwiftUI
 /// model level: a failed refresh retaining prior values, and fallback data
 /// carrying the visible estimate label.
 enum SectionFixtureState: String, CaseIterable {
-    /// Fresh authoritative values (store: section set, nothing flagged).
+    /// Reported values (store: section set, nothing flagged).
     case populated
     /// Refresh failed before any values existed (store: `loadFailed` copy).
     case unavailable
-    /// The provider's CLI or sign-in is absent (store: not-detected copy).
+    /// The CLI was not detected (store: not-detected copy).
     case notDetected
     /// A failed refresh retained prior values (store: section + isStale).
     case stale
@@ -54,7 +54,7 @@ enum SectionFixture {
         /// Render file name when it differs from the state-derived default.
         var fileNameOverride: String? = nil
 
-        var id: String { "\(providerID)-\(state.slug)\(expanded ? "" : "-collapsed")" }
+        var id: String { fileName }
         var fileName: String {
             if let fileNameOverride { return fileNameOverride }
             return expanded ? "\(providerID)-\(state.slug).png" : "\(providerID)-headline.png"
@@ -72,14 +72,28 @@ enum SectionFixture {
         Scenario(providerID: "codex", displayName: "Codex", state: .populated,
                   section: codexPopulatedSection, expanded: false),
         Scenario(providerID: "claude", displayName: "Claude Code", state: .populated,
-                  section: claudeEndpointSection, expanded: false),
+                  section: claudeSnapshotSection, expanded: false),
         Scenario(providerID: "vibe", displayName: "Mistral Vibe", state: .populated,
                   section: vibeBudgetSection, expanded: false,
                   fileNameOverride: "vibe-budget-headline.png"),
     ]
 
+    static func claudeWaiting(expanded: Bool) -> Scenario {
+        // Both deadlines have passed at the fixture clock. Let the view project
+        // the retained snapshot, just as it would during a failed renewal.
+        Scenario(providerID: "claude", displayName: "Claude Code", state: .stale,
+                 section: claudeSnapshot(at: now.addingTimeInterval(-432_000)), expanded: expanded,
+                 fileNameOverride: expanded ? "claude-waiting.png" : "claude-waiting-headline.png")
+    }
+
+    static let claudeCollapsedLogs = Scenario(
+        providerID: "claude", displayName: "Claude Code", state: .estimateFallback,
+        section: claudeLocalFallbackSection, expanded: false, fileNameOverride: "claude-estimate-headline.png")
+
     /// Every scenario, expanded detail and collapsed headlines alike.
-    static var allScenarios: [Scenario] { scenarios + headlineScenarios }
+    static var allScenarios: [Scenario] {
+        scenarios + headlineScenarios + [claudeWaiting(expanded: true), claudeWaiting(expanded: false), claudeCollapsedLogs]
+    }
 
     static func scenario(_ providerID: String, _ state: SectionFixtureState) -> Scenario {
         guard let match = scenarios.first(where: { $0.providerID == providerID && $0.state == state }) else {
@@ -110,7 +124,8 @@ enum SectionFixture {
         let fetch = SectionFixtureFetch(states: states(for: scenario))
         let store = UsageStore(providerID: scenario.providerID,
                                displayName: scenario.displayName,
-                               fetch: { fetch.next() })
+                               fetch: { fetch.next() },
+                               usesClaudeSnapshots: scenario.providerID == "claude")
         await store.refresh()?.value
         if scenario.state == .stale {
             await store.refresh()?.value
@@ -195,52 +210,32 @@ enum SectionFixture {
     }
 
     // MARK: - Claude Code
-    // Populated mirrors ClaudeUsageProvider.section(for: ClaudeOAuthUsage)
-    // (endpoint meters, no rows); estimate-fallback mirrors section(for:
-    // ClaudeLogSummary) (local aggregates, every row estimate-labeled).
+    // Use the production mappings with synthetic readings and no filesystem access.
+    private static var claudeSnapshotSection: ProviderSection { claudeSnapshot(at: now) }
 
-    private static var claudeEndpointSection: ProviderSection {
-        ProviderSection(
-            meters: [
-                SectionMeter(id: "five-hour-limit", label: "5-hour limit", fraction: 0.42)!,
-                SectionMeter(id: "seven-day-limit", label: "7-day limit", fraction: 0.81)!,
-            ],
-            deadlines: [
-                SectionDeadline(id: "five-hour-reset", label: "5-hour limit", date: now.addingTimeInterval(4_500)),
-                SectionDeadline(id: "seven-day-reset", label: "7-day limit", date: now.addingTimeInterval(90_000)),
-            ],
-            headlines: [
-                SectionHeadline(id: "five-hour", windowLabel: "5-hour limit", fractionLeft: 0.58,
-                                resetsAt: now.addingTimeInterval(4_500), windowDuration: ResetWindow.fiveHours)!,
-                SectionHeadline(id: "seven-day", windowLabel: "7-day limit", fractionLeft: 0.19,
-                                resetsAt: now.addingTimeInterval(90_000),
-                                subMeters: [SectionMeter(id: "fable-allowance", label: "Fable",
-                                                         fraction: 0.35)!],
-                                windowDuration: ResetWindow.sevenDays)!,
-            ],
-            lastUpdated: now)
+    private static func claudeSnapshot(at reading: Date) -> ProviderSection {
+        ClaudeUsageProvider.section(for: ClaudeStatusSnapshot(
+            fiveHour: .init(usedFraction: 0.20, resetsAt: reading.addingTimeInterval(3_600)),
+            sevenDay: .init(usedFraction: 0.65, resetsAt: reading.addingTimeInterval(432_000)),
+            savedAt: reading.addingTimeInterval(-60)))
     }
 
     private static var claudeLocalFallbackSection: ProviderSection {
-        ProviderSection(
-            rows: [
-                SectionRow(id: "sessions", label: "Sessions (7 days)", value: "3", isEstimate: true),
-                SectionRow(id: "input-tokens", label: "Input tokens (7 days)", value: "18,402", isEstimate: true),
-                SectionRow(id: "output-tokens", label: "Output tokens (7 days)", value: "9,217", isEstimate: true),
-                SectionRow(id: "cache-creation-tokens", label: "Cache creation (7 days)", value: "4,102", isEstimate: true),
-                SectionRow(id: "cache-read-tokens", label: "Cache read (7 days)", value: "12,940", isEstimate: true),
-                SectionRow(id: "malformed-lines", label: "Skipped malformed lines", value: "2", isEstimate: true),
-            ],
-            lastUpdated: now.addingTimeInterval(-3_600))
+        let totals = ClaudeTokenTotals(inputTokens: 18_402, outputTokens: 9_217,
+                                       cacheCreationInputTokens: 4_102, cacheReadInputTokens: 12_940)
+        let session = ClaudeSessionUsage(id: "fixture", lastActivity: now.addingTimeInterval(-3_600),
+                                         totals: totals)
+        return ClaudeUsageProvider.section(for: ClaudeLogSummary(
+            windowStart: now.addingTimeInterval(-604_800), sessions: [session], totals: totals, malformedLines: 2))
     }
 
     private static var claudeScenarios: [Scenario] {
-        let endpoint = claudeEndpointSection
+        let snapshot = claudeSnapshotSection
         return [
-            Scenario(providerID: "claude", displayName: "Claude Code", state: .populated, section: endpoint),
+            Scenario(providerID: "claude", displayName: "Claude Code", state: .populated, section: snapshot),
             Scenario(providerID: "claude", displayName: "Claude Code", state: .unavailable, section: nil),
             Scenario(providerID: "claude", displayName: "Claude Code", state: .notDetected, section: nil),
-            Scenario(providerID: "claude", displayName: "Claude Code", state: .stale, section: endpoint),
+            Scenario(providerID: "claude", displayName: "Claude Code", state: .stale, section: snapshot),
             Scenario(providerID: "claude", displayName: "Claude Code", state: .estimateFallback, section: claudeLocalFallbackSection),
         ]
     }
@@ -331,7 +326,7 @@ final class SectionFixtureFetch: @unchecked Sendable {
     func next() -> ProviderSectionState {
         lock.lock()
         defer { lock.unlock() }
-        if remaining.count > 1 { remaining.removeFirst() }
+        if remaining.count > 1 { return remaining.removeFirst() }
         return remaining[0]
     }
 }

@@ -34,7 +34,10 @@ import os
         ]
         let sectionCache = SectionStateCache()
         let history = UsageHistory()
-        stores = providers.map { UsageStore(provider: $0, cache: sectionCache, history: history) }
+        stores = providers.map { provider in
+            UsageStore(provider: provider, cache: sectionCache, history: history,
+                       usesClaudeSnapshots: provider.id == "claude")
+        }
         super.init()
     }
 

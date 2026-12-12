@@ -29,9 +29,7 @@
 		3A306998483488C7972C5E88 /* ThirdPartyNotices.txt in Resources */ = {isa = PBXBuildFile; fileRef = 88214827E3763CC4E7455532 /* ThirdPartyNotices.txt */; };
 		416CD9A6A42710DB083BA0D1 /* HoverTipTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 808027F6F0C2EC736309D69F /* HoverTipTests.swift */; };
 		440EC10CBFBE485DC69B8A41 /* CitizenshipSupportTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86039F312015B4BC640CE679 /* CitizenshipSupportTests.swift */; };
-		48CD3554BAAAAE0E5F2DA52F /* ClaudeTokenProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B1DA9A29E1DFD828D59DD02 /* ClaudeTokenProvider.swift */; };
 		50E84E605C398D452D8958A8 /* VibeBudgetEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1990B3291A76DB3D3CCFDA80 /* VibeBudgetEditor.swift */; };
-		550A500AA648447460D4280D /* ClaudeOAuthUsageServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A91A276F08FF60DEAA238BC /* ClaudeOAuthUsageServiceTests.swift */; };
 		557AAC5CE58B290D72DD68F3 /* LaunchAtLogin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4854E740CDD88FDCA5DE5C32 /* LaunchAtLogin.swift */; };
 		5588004976C8171D5B310086 /* HotKeyShortcutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B080AE406F2EC0DB4A7E232 /* HotKeyShortcutTests.swift */; };
 		558F53E04CD7DEEC5D3D265A /* UsageSnapshotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D86D18557950E0CAFEA9A68 /* UsageSnapshotTests.swift */; };
@@ -74,7 +72,6 @@
 		B8D1B94C662FDA44883C5E8F /* help-codex.md in Resources */ = {isa = PBXBuildFile; fileRef = 3F354F5B4C1191EB9D120C56 /* help-codex.md */; };
 		BCDF9D98449ADFABFB29A446 /* help-privacy-and-data.md in Resources */ = {isa = PBXBuildFile; fileRef = 4A1BB3FBFBCBAC5AD3EB163E /* help-privacy-and-data.md */; };
 		BFFE93F8A1DFA07828DBD381 /* VibeUsageProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A84B6F317F0425FA903EF39 /* VibeUsageProvider.swift */; };
-		C14D0945F5234D3D733B1FBB /* ClaudeOAuthUsageService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03BD948C67F4E923C56A9D88 /* ClaudeOAuthUsageService.swift */; };
 		C32C04282F475E7D15475452 /* capture.sh in Resources */ = {isa = PBXBuildFile; fileRef = E04BC54E9E28B3FE72FF3C28 /* capture.sh */; };
 		C337443E92364DAFE08C1FCC /* ClaudeUsageProviderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B9B89BA65CE111B9B17F230 /* ClaudeUsageProviderTests.swift */; };
 		C59E4F1F9224542582C13DF0 /* SectionFixturePreviews.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD4BFCFF3361AA07A6D11521 /* SectionFixturePreviews.swift */; };
@@ -102,7 +99,6 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		03BD948C67F4E923C56A9D88 /* ClaudeOAuthUsageService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClaudeOAuthUsageService.swift; sourceTree = "<group>"; };
 		065A257D1883AC52B83F878E /* AppVersionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppVersionTests.swift; sourceTree = "<group>"; };
 		08D68BBB10FDC574E81A1230 /* ClaudeStatusSnapshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClaudeStatusSnapshotTests.swift; sourceTree = "<group>"; };
 		10C5FC1444DA093FA5FB49D8 /* CodexUsageProviderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodexUsageProviderTests.swift; sourceTree = "<group>"; };
@@ -123,7 +119,6 @@
 		4544AE9F60C86AC4D81C5729 /* UsageStatusView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UsageStatusView.swift; sourceTree = "<group>"; };
 		4854E740CDD88FDCA5DE5C32 /* LaunchAtLogin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchAtLogin.swift; sourceTree = "<group>"; };
 		4A1BB3FBFBCBAC5AD3EB163E /* help-privacy-and-data.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "help-privacy-and-data.md"; sourceTree = "<group>"; };
-		4B1DA9A29E1DFD828D59DD02 /* ClaudeTokenProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClaudeTokenProvider.swift; sourceTree = "<group>"; };
 		4FF1B21E14DD67AB8AA926E0 /* help-authoritative-vs-estimated.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "help-authoritative-vs-estimated.md"; sourceTree = "<group>"; };
 		514EE2AF472B97AA1985CC48 /* GlobalHotKey.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlobalHotKey.swift; sourceTree = "<group>"; };
 		55965A610437A75A10C169DE /* help-settings-and-shortcuts.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "help-settings-and-shortcuts.md"; sourceTree = "<group>"; };
@@ -138,7 +133,6 @@
 		6CE3D3C497CC5D32E1131CB5 /* ClaudeUsageProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClaudeUsageProvider.swift; sourceTree = "<group>"; };
 		754433FAA10F5829C855071C /* CodexCreditHistory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodexCreditHistory.swift; sourceTree = "<group>"; };
 		7A5BEBC9BCD01682D42F37B5 /* UsageResponseDecoder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UsageResponseDecoder.swift; sourceTree = "<group>"; };
-		7A91A276F08FF60DEAA238BC /* ClaudeOAuthUsageServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClaudeOAuthUsageServiceTests.swift; sourceTree = "<group>"; };
 		7AC39F644D4F732B0A73938A /* LLM-UsageStatus.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "LLM-UsageStatus.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		7B080AE406F2EC0DB4A7E232 /* HotKeyShortcutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HotKeyShortcutTests.swift; sourceTree = "<group>"; };
 		808027F6F0C2EC736309D69F /* HoverTipTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoverTipTests.swift; sourceTree = "<group>"; };
@@ -311,7 +305,6 @@
 			isa = PBXGroup;
 			children = (
 				FE7383097646DBAAD3BAC40E /* ClaudeLogAggregatorTests.swift */,
-				7A91A276F08FF60DEAA238BC /* ClaudeOAuthUsageServiceTests.swift */,
 				08D68BBB10FDC574E81A1230 /* ClaudeStatusSnapshotTests.swift */,
 				6B9B89BA65CE111B9B17F230 /* ClaudeUsageProviderTests.swift */,
 			);
@@ -454,9 +447,7 @@
 			isa = PBXGroup;
 			children = (
 				653152AA58139EA42CDC87C5 /* ClaudeLogAggregator.swift */,
-				03BD948C67F4E923C56A9D88 /* ClaudeOAuthUsageService.swift */,
 				5E6779DC5B4D415D97B18E0F /* ClaudeStatusSnapshot.swift */,
-				4B1DA9A29E1DFD828D59DD02 /* ClaudeTokenProvider.swift */,
 				6CE3D3C497CC5D32E1131CB5 /* ClaudeUsageProvider.swift */,
 			);
 			path = Claude;
@@ -611,7 +602,6 @@
 				09C96577CD723EB282A8C805 /* AppVersionTests.swift in Sources */,
 				440EC10CBFBE485DC69B8A41 /* CitizenshipSupportTests.swift in Sources */,
 				141D2409FAB57983E555A62E /* ClaudeLogAggregatorTests.swift in Sources */,
-				550A500AA648447460D4280D /* ClaudeOAuthUsageServiceTests.swift in Sources */,
 				FEE5938F201C81B05F4FA8D1 /* ClaudeStatusSnapshotTests.swift in Sources */,
 				C337443E92364DAFE08C1FCC /* ClaudeUsageProviderTests.swift in Sources */,
 				B40C6A205FC55839BF07F058 /* CodexUsageProviderTests.swift in Sources */,
@@ -648,9 +638,7 @@
 				30DA43EC14D9C2848626AE54 /* AppVersion.swift in Sources */,
 				73EA4FC8CFD0C10C34171990 /* CitizenshipSupport.swift in Sources */,
 				5B221A6EB9DD838E8C805193 /* ClaudeLogAggregator.swift in Sources */,
-				C14D0945F5234D3D733B1FBB /* ClaudeOAuthUsageService.swift in Sources */,
 				F424E18C0D7B3A9D9EBB3C4E /* ClaudeStatusSnapshot.swift in Sources */,
-				48CD3554BAAAAE0E5F2DA52F /* ClaudeTokenProvider.swift in Sources */,
 				A08D526E1AEB647702D9677F /* ClaudeUsageProvider.swift in Sources */,
 				048D861F959EA79F333749D2 /* CodexCreditHistory.swift in Sources */,
 				E2B5FEB1959E9AF647649442 /* CodexUsageProvider.swift in Sources */,

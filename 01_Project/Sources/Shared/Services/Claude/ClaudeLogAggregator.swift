@@ -5,6 +5,8 @@ import Foundation
 enum ClaudeLogResult: Equatable, Sendable {
     /// The projects directory does not exist: Claude Code has not been used (or lives elsewhere).
     case notDetected
+    /// A failed scan must not replace cached allowances with a false zero.
+    case unavailable
     /// Present but unused directories produce a zero summary, never an error.
     case summarized(ClaudeLogSummary)
 }
@@ -59,20 +61,25 @@ struct ClaudeLogAggregator: Sendable {
     }
 
     /// Nonisolated and async, so enumeration and parsing always run off the main actor.
-    /// Unreadable directories or files degrade to empty/skipped, never to an error.
     func aggregate() async -> ClaudeLogResult {
         let windowStart = now().addingTimeInterval(-Self.window)
         let manager = FileManager.default
-        var isDirectory: ObjCBool = false
-        guard manager.fileExists(atPath: root.path, isDirectory: &isDirectory), isDirectory.boolValue else {
+        do {
+            guard try root.resourceValues(forKeys: [.isDirectoryKey]).isDirectory == true else {
+                return .unavailable
+            }
+        } catch CocoaError.fileReadNoSuchFile {
             return .notDetected
+        } catch {
+            return .unavailable
         }
 
-        var files: [URL] = []
-        if let enumerator = manager.enumerator(at: root, includingPropertiesForKeys: nil, options: []) {
-            // allObjects (not for-in): NSDirectoryEnumerator's iterator is unavailable from async contexts.
-            files = enumerator.allObjects.compactMap { $0 as? URL }.filter { $0.pathExtension == "jsonl" }
+        var scanFailed = false
+        guard let enumerator = manager.enumerator(at: root, includingPropertiesForKeys: [.isRegularFileKey],
+                                                 errorHandler: { _, _ in scanFailed = true; return true }) else {
+            return .unavailable
         }
+        var files = enumerator.allObjects.compactMap { $0 as? URL }.filter { $0.pathExtension == "jsonl" }
         files.sort { $0.path < $1.path }
 
         var sessions: [ClaudeSessionUsage] = []
@@ -85,28 +92,31 @@ struct ClaudeLogAggregator: Sendable {
             var lastActivity: Date?
             var fileMalformed = 0
 
-            if let contents = try? Data(contentsOf: file) {
-                // Whole-file read, split per line; blank lines drop out, never counted malformed.
-                for line in contents.split(separator: 0x0A) {
-                    if Self.isBlank(line) { continue }
-                    guard let object = (try? JSONSerialization.jsonObject(with: line)) as? [String: Any] else {
-                        fileMalformed += 1
-                        continue
-                    }
-                    // Timestamp-less objects are structural records, not corrupt data.
-                    guard let timestamp = Self.timestamp(object["timestamp"]) else { continue }
-                    guard object["isSidechain"] as? Bool != true else { continue }
-                    guard timestamp >= windowStart else { continue }
-                    guard let message = object["message"] as? [String: Any],
-                          message["role"] as? String == "assistant",
-                          let usage = message["usage"] as? [String: Any] else { continue }
-                    // Unknown usage keys (future fields) are ignored by this extraction.
-                    input += Self.integer(usage["input_tokens"]) ?? 0
-                    output += Self.integer(usage["output_tokens"]) ?? 0
-                    cacheCreation += Self.integer(usage["cache_creation_input_tokens"]) ?? 0
-                    cacheRead += Self.integer(usage["cache_read_input_tokens"]) ?? 0
-                    lastActivity = max(lastActivity ?? timestamp, timestamp)
+            guard (try? file.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true,
+                  let contents = try? Data(contentsOf: file) else {
+                scanFailed = true
+                continue
+            }
+            // Whole-file read, split per line; blank lines drop out, never counted malformed.
+            for line in contents.split(separator: 0x0A) {
+                if Self.isBlank(line) { continue }
+                guard let object = (try? JSONSerialization.jsonObject(with: line)) as? [String: Any] else {
+                    fileMalformed += 1
+                    continue
                 }
+                // Timestamp-less objects are structural records, not corrupt data.
+                guard let timestamp = Self.timestamp(object["timestamp"]) else { continue }
+                guard object["isSidechain"] as? Bool != true else { continue }
+                guard timestamp >= windowStart else { continue }
+                guard let message = object["message"] as? [String: Any],
+                      message["role"] as? String == "assistant",
+                      let usage = message["usage"] as? [String: Any] else { continue }
+                // Unknown usage keys (future fields) are ignored by this extraction.
+                input += Self.integer(usage["input_tokens"]) ?? 0
+                output += Self.integer(usage["output_tokens"]) ?? 0
+                cacheCreation += Self.integer(usage["cache_creation_input_tokens"]) ?? 0
+                cacheRead += Self.integer(usage["cache_read_input_tokens"]) ?? 0
+                lastActivity = max(lastActivity ?? timestamp, timestamp)
             }
 
             malformedLines += fileMalformed
@@ -123,6 +133,7 @@ struct ClaudeLogAggregator: Sendable {
             }
         }
 
+        if scanFailed && sessions.isEmpty { return .unavailable }
         sessions.sort {
             $0.lastActivity == $1.lastActivity ? $0.id < $1.id : $0.lastActivity > $1.lastActivity
         }

@@ -1,37 +1,68 @@
 # Claude Code
 
-## When you are signed in
+After Claude Code replies on this Mac, reopen the panel. Each available gauge shows the percentage left for its 5-hour or 7-day window. Expand the section for reset countdowns. A gauge disappears at its reset until Claude Code reports the new window.
 
-If Claude Code is signed in on this Mac, the section shows your subscription utilization as reported by Claude's usage service, as two headlines:
+**Upgrading from 0.4.0?** The HUD no longer reads Claude credentials from Keychain or contacts Claude's usage service. The status line supplies no separate Fable allowance, so that gauge is gone. If you previously relied on the service alone, use the optional setup below to get gauges again. Earlier history stays on this Mac.
 
-- **5-hour limit** — a gauge and the percent left; the countdown to its reset is on hover.
-- **7-day limit** — a gauge and the percent left; the countdown to the weekly reset is on hover.
+## How recent are the numbers?
 
-Click the section to expand it for each window's reset countdown; hover over it for the exact reset times. These values are authoritative.
+The snapshot time tells you when the file was saved. A timer can rewrite the same numbers while Claude Code is idle. Opening the panel rereads the file without requesting a server update. Activity on other devices may be missing until your next local response. The HUD cannot distinguish Claude accounts.
 
-## Fable
+Either window can be missing, even after a reply. With neither available, look for a waiting message or estimated sessions and tokens from the last seven days of local logs. These totals cannot tell you how much allowance remains.
 
-On plans that include Fable models with their own allowance (such as Max), a smaller purple gauge beside the 7-day headline reads, for example, "87% left · Fable". It is the percent left of your Fable allowance, not of the whole weekly limit. The Fable allowance can use up to half of your weekly limit and resets together with it, so its pie matches the 7-day one.
+## If you use Nudge
 
-If Claude does not report a Fable allowance for your account, for example on Pro, the gauge does not appear. That is expected.
+If Nudge already saves Claude Code's status line, **leave your setup alone**. The HUD can read that file automatically. Nudge controls its own file format and may save the full input, including private project details. Avoid sharing it.
 
-## When you are not
+To find the folders in Finder, run this in Terminal and paste the relevant output line into Go to Folder. Some folders may be absent until first use. The first folder holds the optional capture file, the second is Nudge's folder and the third is Claude Code's default settings folder.
 
-If the sign-in cannot be used, the section falls back to local estimates computed from your Claude Code session logs for the last 7 days. The first line says why, followed by session and token counts:
+```sh
+printf '%s\n' "$HOME/Library/Application Support/LLM-UsageStatus" "$HOME/Library/Application Support/Nudge" "$HOME/.claude"
+```
 
-- **No Claude sign-in** — no Claude Code sign-in was found.
-- **Sign-in expired** — the stored sign-in was rejected.
-- **Sign-in lacks usage scope** — the stored sign-in cannot read usage.
+The HUD looks for `claude-status.json` in the first two folders in that order. The first file with any valid, unexpired window wins, even if the other has more windows. The HUD never combines files.
 
-For example: "Sign-in expired · 12 sessions · 3.4M tokens · 7 days". If there is no local activity, it reads "… · no local usage (7 days)". Expanded, the section lists Sessions, Input tokens, Output tokens, Cache creation and Cache read. All of these are estimates.
+## Optional setup without Nudge
 
-## Refreshing an expired sign-in
+Use a build that includes `/Applications/LLM-UsageStatus.app/Contents/Resources/capture.sh`. The 0.4.0 release lacks this helper. Adjust the quoted path if the app is elsewhere. The helper uses macOS tools including `/usr/bin/jq` and saves only usage percentages and reset times in a private file. The HUD never edits your settings.
 
-LLM Usage Status never refreshes or changes your sign-in itself. It only reads it.
+Back up `$HOME/.claude/settings.json` and any status line script you plan to edit in a private location. Choose **one** method.
 
-To fix **Sign-in expired**:
+### No existing status line
 
-1. Run Claude Code once.
-2. Close and reopen the panel.
+Add the following top-level `statusLine` entry to `settings.json` in the third folder. Keep other settings intact. For a new file, use the whole example. Keep the escaped quotes around the path.
 
-The section note reads "Run Claude Code to refresh the sign-in." Whenever Claude Code has not run recently, the panel may show estimates instead of subscription utilization. That is expected.
+```json
+{
+  "statusLine": {
+    "type": "command",
+    "command": "/bin/sh \"/Applications/LLM-UsageStatus.app/Contents/Resources/capture.sh\""
+  }
+}
+```
+
+The terminal status line will say **Claude Code**.
+
+### Keep your existing shell status line
+
+Leave the configured command alone. If your script already reads the JSON into a shell variable such as `input`, insert this block just after that read, before the original display code. Substitute the actual variable name. Keep the original display and exit logic. If the script reads standard input directly without saving it, skip this example. Reading it twice would leave the display code with no data.
+
+```sh
+(
+  helper="/Applications/LLM-UsageStatus.app/Contents/Resources/capture.sh"
+  if [ -r "$helper" ]; then
+    printf '%s' "$input" | /bin/sh "$helper" --silent >/dev/null 2>&1
+  fi
+) || :
+```
+
+Start a new Claude Code session, check your terminal display and reopen the panel after a reply. If no gauges appear, check the helper path and whether the first folder contains a recently saved `claude-status.json`. Claude Code may omit limits for your plan or session. See [Claude Code's status line reference](https://code.claude.com/docs/en/statusline).
+
+## Stop capture or switch back to Nudge
+
+Turning Claude Code off in HUD Settings stops HUD reads. Claude Code still runs its own status line, even with the HUD closed.
+
+1. Remove only the added `statusLine` entry or shell block. Use the backup to restore the previous setup, keeping any later edits. Do this before moving or uninstalling the app.
+2. Close sessions still running the old command. Start a new session and check that your original terminal display is back.
+3. Move only `$HOME/Library/Application Support/LLM-UsageStatus/claude-status.json` to the Trash. An old file can take priority until its last reset. Leave Nudge's file and the HUD's history alone.
+4. Reopen the panel with Claude Code enabled to use Nudge or local estimates.

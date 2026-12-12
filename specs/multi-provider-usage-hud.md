@@ -2,7 +2,7 @@
 
 **Status:** Approved
 **Created:** 2026-10-29
-**Last Updated:** 2026-10-29 (open questions resolved via subagent research; Claude section upgraded to OAuth-endpoint primary)
+**Last Updated:** 2026-12-12 (Claude status line snapshots, unreleased)
 
 ---
 
@@ -12,7 +12,7 @@
 
 One glance at the remaining/used usage of all the LLM CLIs the user runs — Codex/ChatGPT,
 Claude/Claude Code, Mistral/Vibe — in a single dockless HUD, instead of separate tools or
-guesswork. Intended for publication: any user of these CLIs gets it working with zero setup.
+guesswork. Intended for publication: provide useful local totals without extra CLI setup.
 
 ### Who has this problem?
 
@@ -41,19 +41,19 @@ Recurring daily friction (multiple times per working session).
 ### One-Liner
 
 A dockless macOS HUD, toggled by a global hotkey, that shows one usage section per provider —
-Codex, Claude Code, Mistral Vibe — each fed by its own service, with zero configuration for the
-end user.
+Codex, Claude Code, Mistral Vibe — each fed by its own service, with optional Claude capture.
 
 ### Key Capabilities
 
 1. **Codex section** — authoritative allowance: weekly allowance remaining with renewal countdown,
    credits, available reset passes, optional five-hour limit (port of CodexUsageStatus behavior).
-2. **Claude Code section** — authoritative utilization via the undocumented OAuth usage endpoint
-   (`GET api.anthropic.com/api/oauth/usage`, token from the Claude Code Keychain items): five-hour
-   and seven-day utilization with vendor `resets_at`; fallback to locally aggregated tokens
-   (`~/.claude/projects/**/*.jsonl`) clearly labeled as estimates when the token is unavailable.
+2. **Claude Code section** — show the available 5-hour and 7-day allowances from a local
+   status line snapshot. Check `$HOME/Library/Application Support/LLM-UsageStatus/claude-status.json`
+   (optional user-configured capture), then `$HOME/Library/Application Support/Nudge/claude-status.json`
+   (automatic). Use the first file with any active window. Never merge across files or sessions.
+   Fall back to labeled estimates from `$HOME/.claude/projects/**/*.jsonl`.
 3. **Mistral Vibe section** — locally aggregated usage: tokens per rolling period (and optionally
-   derived cost) from `~/.vibe/logs/session/unified/*/journal/*.jsonl`. Optionally, the user can
+   derived cost) from `$HOME/.vibe/logs/session/unified/*/journal/*.jsonl`. Optionally, the user can
    set a monthly budget (amount + reset day; Mistral publishes no allowance API): with a budget,
    the section leads with an estimated percent-left headline and a dollars-per-day quote derived
    from the local cost estimate; without one, it stays token-first with no percentage but shows a
@@ -73,17 +73,17 @@ end user.
 
 ### User Flow
 
-1. Source/input: CLI-owned local files (`~/.codex/auth.json`, `~/.claude/projects/**/*.jsonl`,
-   `~/.vibe/logs/session/unified/*/journal/*.jsonl`) and the Codex usage endpoint.
+1. Source/input: CLI-owned local files (`$HOME/.codex/auth.json`, `$HOME/.claude/projects/**/*.jsonl`,
+   `$HOME/.vibe/logs/session/unified/*/journal/*.jsonl`), local Claude snapshots and the Codex usage endpoint.
 2. User action: presses the global hotkey.
 3. Destination/output: the HUD panel shows one section per provider with refreshed values.
 4. Observable outcome: each installed CLI's numbers appear within seconds; absent CLIs show
-   "not detected"; nothing is configured by the user.
+   "not detected"; missing Claude limits are never guessed.
 
 ### Usefulness or Feasibility Check
 
-- Uncertainty: none on data availability (verified 2026-10-29 on this machine — see
-  `docs/decisions.md`). Remaining feasibility questions are format stability, handled below.
+- Nudge's file layout can change. Claude Code can omit either limit. The optional helper
+  gives users without Nudge a way to save available limits.
 - Smallest check: fixture-based readers for both log formats produce correct aggregates — part of
   the plan's acceptance, not a separate experiment.
 
@@ -93,16 +93,23 @@ end user.
 
 ### Core Functionality
 
-- [ ] Given all three CLIs installed and signed in, when the user toggles the HUD, then all three
-      sections show current values and a last-updated time.
+- [ ] Given all three CLIs have usable data, when the user toggles the HUD, then all three
+      sections show available values and their timestamps.
 - [ ] Given Codex signed in, when the Codex section refreshes, then it shows weekly allowance
       remaining with renewal countdown, credits, and available reset passes, matching
       CodexUsageStatus semantics (unavailable fields labeled as such, never guessed).
-- [ ] Given Claude Code is signed in and its OAuth token is readable, when the Claude section
-      refreshes, then it shows five-hour and seven-day utilization with reset times from the OAuth
-      usage endpoint.
-- [ ] Given the Claude OAuth token is unavailable but transcripts exist, when the Claude section
-      refreshes, then it falls back to locally aggregated token counts visibly labeled as estimates.
+- [ ] Given Claude Code reports 20% and 65% used, when the panel opens, show 80% and 35%
+      left with independent countdowns and a snapshot label. A local save time cannot establish
+      server freshness. A rewrite alone triggers neither refresh nor history.
+- [ ] Given a missing, invalid or expired window, omit it everywhere including hover and
+      accessibility. At reset, hide it even during refresh. Preserve any other active window.
+- [ ] Given no usable snapshot, show estimated seven-day transcript totals when available,
+      a waiting hint for detected Claude without activity or the absent state without evidence.
+      Distinguish read failures from absence. Retain only active stale windows on failure.
+- [ ] Given an upgrade, preserve history but never seed the HUD from old Claude endpoint
+      gauges, Fable data or obsolete sign-in advice. Record new snapshots with unknown identity.
+- [ ] Given Claude disabled, skip provider reads. Independent status line scripts remain
+      under user control. The HUD never installs them or changes settings.
 - [ ] Given Vibe sessions exist, when the Vibe section refreshes, then it shows rolling-period
       token aggregates from the session journals.
 - [ ] Given a provider's CLI is not installed, when the HUD opens, then that section shows
@@ -110,12 +117,10 @@ end user.
 - [ ] Given the user presses the hotkey, when the panel is hidden, then it shows; when visible,
       then it hides (with the CodexUsageStatus hotkey-registration failure fallback: warning-icon
       menu with Show HUD / Retry Shortcut / Quit).
-- [ ] Given the app is launched by a user who has never configured anything, when the HUD opens,
-      then every section populated purely from existing CLI-owned files — no API keys, no sign-in,
-      no preferences required.
-- [ ] Given a populated section, when the HUD renders, then the section leads with the percentage
-      left for its primary window and its reset countdown (Codex: weekly; Claude: seven-day, or
-      five-hour when that is what the endpoint returns; Vibe: monthly budget when configured).
+- [ ] Given no HUD setup, read available local inputs and use existing Codex authentication.
+      Without Nudge, Claude gauges require optional capture. Local estimates need no setup.
+- [ ] Given a populated section, show percentage left and reset countdowns for its available
+      windows (Codex weekly, Claude five-hour and/or seven-day, Vibe monthly when configured).
 - [ ] Given a section with a quantifiable remaining amount, when the headline renders, then it
       shows the estimated per-day amount for the remaining days, visibly labeled as an estimate.
 - [ ] Given a populated section, when the user clicks it, then it expands to show the full detail;
@@ -132,7 +137,7 @@ end user.
 
 ### Edge Cases
 
-- [ ] Given a provider refresh fails, when the panel is open, then prior values remain with an
+- [ ] Given a provider refresh fails, when the panel is open, then prior unexpired values remain with an
       update-failed message and the last successful update time.
 - [ ] Given malformed or partially unreadable log lines, when aggregation runs, then valid lines
       are counted and the section notes incomplete data rather than failing entirely.
@@ -175,8 +180,10 @@ end user.
 
 - The Codex bearer token/account header is read in memory and sent only to the Codex usage
   service; never logged, never persisted (CodexUsageStatus rule, unchanged).
-- No credentials exist for Claude/Vibe paths — the readers touch only token-count data, not
-  conversation content; transcript contents must not be logged or retained by the app.
+- No Claude Keychain access, network requests or automatic CLI invocation by the HUD.
+  Read bounded local snapshots off the main actor. Only use numeric percentages and future
+  Unix reset seconds from the two windows. The optional helper writes only these fields,
+  privately and atomically. Never log or retain raw payloads or transcript contents.
 
 ---
 
@@ -196,16 +203,16 @@ end user.
 
 | Question | Status | Answer |
 |----------|--------|--------|
-| Which Claude plan limits to encode as estimate baselines (Pro vs Max tiers), and are they configurable per install? | Resolved | None encoded. Primary source is the OAuth usage endpoint (authoritative utilization + resets_at); local-log fallback shows tokens as labeled usage facts, no plan baselines — no officially published numbers exist and community figures conflict. See decisions 2026-10-29. |
+| Which Claude plan limits to encode as estimate baselines (Pro vs Max tiers), and are they configurable per install? | Resolved | None encoded. Use status line percentages or labeled local totals. See decisions 2026-12-12. |
 | Should the Vibe section show derived cost from model prices, or tokens only? | Resolved | Tokens-only primary; a derived cost line appears only when a price triple resolves for the model (bundled updatable rate card; config prices take precedence), hidden otherwise. |
 | Which global hotkey (CodexUsageStatus uses Control-Option-Command-X)? | Resolved | Control-Option-Command-L. |
-| Claude weekly window semantics: rolling 7 days vs calendar week (community tools disagree)? | Resolved | Display the endpoint's `resets_at`; local fallback shows a rolling 7-day aggregate labeled as an estimate; no hardcoded cadence. |
+| Claude weekly window semantics: rolling 7 days vs calendar week (community tools disagree)? | Resolved | Display the status line's `resets_at`; local fallback shows a rolling 7-day aggregate labeled as an estimate; no hardcoded cadence. |
 | Display "sessions" from Vibe's older non-unified session logs too, or only the unified store? | Resolved | Unified store only in v1; legacy layouts out of scope. |
 
 ---
 
 ## Related
 
-- Decisions: `docs/decisions.md` (2026-10-29 entries)
+- Decisions: `docs/decisions.md` (2026-12-12 and 2026-10-29 entries)
 - Reference implementation: `/Users/sim/ProgrammingProjects/1-macOS/CodexUsageStatus`
 - Sessions: `docs/sessions/2026-10-29.md`

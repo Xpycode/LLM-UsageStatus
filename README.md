@@ -11,9 +11,12 @@
   [![Homebrew](https://img.shields.io/badge/Homebrew-Install-FBB040?logo=homebrew&logoColor=white)](#install-with-homebrew)
   ![Downloads](https://img.shields.io/github/downloads/Xpycode/LLM-UsageStatus/total?style=flat-square)
 
-  <br><br>
-  <img src="github/screenshots/panel.png" alt="The LLM Usage Status panel: Codex and Claude Code sections with pace gauges and a Fable gauge" width="386">
 </div>
+
+**Unreleased change for Claude Code.** This source tree uses local status line
+snapshots. The [0.4.0 download](https://github.com/Xpycode/LLM-UsageStatus/releases/tag/v0.4.0)
+still uses Claude credentials and its usage service. The Claude instructions
+and privacy details below apply to the new source build.
 
 ## What's New in Version 0.4.0
 
@@ -25,8 +28,8 @@ See the [CHANGELOG](CHANGELOG.md) for every release.
 
 ## Why This Tool Exists
 
-Each LLM CLI reports its usage differently: some through undocumented
-endpoints, some only through local logs, and one has no usage API at all.
+Codex exposes a usage service, Claude Code reports limits through its
+status line, and Vibe stores usage locally.
 Checking each one separately means digging through files or settings you
 cannot reach. LLM Usage Status collects what is available and shows it in a
 single panel summoned by a global keyboard shortcut, so current utilization,
@@ -41,8 +44,7 @@ allowances, and renewal times are one keystroke away.
   and details on hover.
 - Estimated values are always visibly labeled as estimates — the panel never
   presents a guess as an authoritative allowance.
-- One headline per limit window: Claude Code shows its 5-hour and 7-day limits
-  as two headlines, plus a Fable allowance gauge when Claude reports one.
+- Claude Code shows each available 5-hour and 7-day limit with its own reset.
 - Per-provider preferences in a right-click menu, including the optional Codex
   5-hour headline; settings persist across restarts and update the open
   panel immediately.
@@ -62,15 +64,6 @@ allowances, and renewal times are one keystroke away.
   and other special keys keep their spelled-out names.
 - Built-in Help window with searchable topics, plus Send Feedback… and Leave a
   Tip in the right-click menu.
-
-## Screenshots
-
-Captured from the running app; the Mistral Vibe section is not shown.
-
-<p align="center">
-  <img src="github/screenshots/codex-expanded.png" alt="Codex section expanded: weekly gauge, credits, reset passes and countdowns" width="380">
-  <img src="github/screenshots/claude-expanded.png" alt="Claude Code section expanded: 5-hour and 7-day gauges, Fable gauge and countdowns" width="380">
-</p>
 
 ## Quick Start
 
@@ -94,6 +87,30 @@ and top-ups between readings can hide spending. These are estimates, not billing
 records. History is kept locally for up to 30 days of observations and resets
 when the Codex account changes.
 
+### Claude Code snapshots
+
+After Claude Code replies on this Mac, reopen the panel. If Nudge already saves
+the status line, **no setup is needed**. Otherwise, follow the
+[optional setup and removal guide](01_Project/Resources/Help/help-claude-code.md)
+to add a simple status line or keep your existing shell display. Back up your
+settings and script first. The helper is absent from the 0.4.0 release.
+
+The HUD uses the first file with any active window, in this order.
+
+1. `$HOME/Library/Application Support/LLM-UsageStatus/claude-status.json` (optional capture)
+2. `$HOME/Library/Application Support/Nudge/claude-status.json` (automatic)
+
+It never combines files. An idle timer can change the save time without
+updating usage. The HUD makes no independent Claude request, so activity on
+other devices may be missing until your next local response. Each gauge
+disappears at its reset. Neither a missing window nor a reset implies 100%
+left. Without either window, the HUD can show estimated local sessions and
+tokens over seven days. The status line supplies no separate Fable allowance.
+
+Disabling Claude in the HUD leaves independent scripts running. To stop
+capture or switch back to Nudge, undo the optional setup and remove only the
+first file after old sessions stop writing it.
+
 ### Local usage history
 
 Every provider refresh records its result locally: a successful refresh saves the full
@@ -106,8 +123,7 @@ History is kept for up to 30 days, pruned when that provider refreshes, with a l
 10,000 events per provider. There is no background polling. Account/source changes,
 resets, top-ups, decreasing cumulative counters and budget changes are flagged so they
 can be excluded from future trend calculations. Codex uses a hashed account scope;
-Claude's current endpoint reader exposes no stable account ID, so identity is explicitly
-unknown. Local-log totals describe this Mac's logs, not a billing account.
+the HUD does not infer a Claude account from snapshots. Local-log totals describe this Mac's logs, not a billing account.
 
 This records data for later trends; it does not add a history chart or new cross-provider
 rate forecasts. The existing Codex credit estimates continue to use numeric balance
@@ -167,10 +183,7 @@ itself stays bound to the same physical key.
 
 - **Codex** — weekly allowance and its renewal countdown, credits, available
   reset passes, and an optional 5-hour limit headline.
-- **Claude Code** — when you are signed in, two headlines (5-hour limit and
-  7-day limit) with percent left, pace gauges and renewal countdowns, and a
-  smaller Fable allowance gauge beside the 7-day gauge when Claude reports one;
-  otherwise, labeled local estimates computed from your session logs.
+- **Claude Code** — [snapshot gauges](#claude-code-snapshots) with percent left and reset countdowns when available, or labeled local estimates.
 - **Mistral Vibe** — pay-per-token usage with no usage API: sessions, token
   totals (input plus output; cached and reasoning tokens are inside those and
   not counted twice) and an estimated cost line only when model prices
@@ -182,7 +195,7 @@ itself stays bound to the same physical key.
 
 - macOS 15 or later
 - At least one of: Codex, Claude Code, or Mistral Vibe (detected
-  automatically; endpoint data additionally requires being signed in)
+  automatically; Codex allowance data requires a Codex sign-in)
 - [XcodeGen](https://github.com/yonaskolb/XcodeGen) and Xcode, only when
   building from source
 
@@ -252,10 +265,13 @@ compiles.
 
 ## Privacy and Data Sources
 
-The app reads only local files owned by each CLI (`~/.codex/auth.json`,
-`~/.claude/projects/**/*.jsonl`, the Vibe session store under
-`~/.vibe/logs/session/unified/`) plus the Codex and Claude usage endpoints. Tokens are read in memory and sent
-only as authentication headers to their own usage service. The update check
+The HUD reads Codex credentials from `$HOME/.codex/auth.json` in memory and sends
+authentication headers only to Codex's usage service. Claude uses the two local
+[snapshot paths](#claude-code-snapshots) and logs under `$HOME/.claude/projects`.
+The HUD never asks Keychain for Claude credentials. The optional helper saves
+only percentages and reset times. Nudge may save the full input, including
+project details, which the HUD does not retain. Vibe uses the session store
+under `$HOME/.vibe/logs/session/unified`. The update check
 fetches this project's release feed (`appcast.xml`) from GitHub once a day
 while automatic checks are on, and whenever you choose Check for Updates…; the
 request names the app and its version and sends no system information. An
@@ -267,7 +283,7 @@ sandboxing is disabled so the app can read these user-owned files outside an
 app container. A provider turned off in Settings is not read at all. Saved
 locally: which providers are on, the per-provider display toggles, the Vibe
 budget, the shortcut, window positions, and the last-seen usage values for
-each provider (`~/Library/Application Support/LLM-UsageStatus/last-sections.json`,
+each provider (`$HOME/Library/Application Support/LLM-UsageStatus/last-sections.json`,
 so a relaunch can show them with their timestamps; no credentials). Codex credit
 observations (balances, timestamps and a hashed account scope) are also stored in
 `codex-credit-history.json` in the same folder; no raw account IDs or tokens. Full provider
@@ -275,9 +291,7 @@ observations are stored in the `history` subfolder (`codex.json`, `claude.json`,
 
 ## Caveats
 
-- The usage endpoints used by Codex and Claude Code are undocumented and may
-  change without notice; fields may become unavailable. The panel labels such
-  windows as unavailable rather than guessing.
+- The Codex endpoint and Nudge's file layout can change without notice.
 - This is a display-only utility: it never buys credits, redeems passes, or
   mutates any CLI's state.
 
@@ -321,10 +335,7 @@ network connection and choose Check for Updates… again later; the app keeps
 working normally in the meantime.
 
 ### Problem: Values are stale or marked as estimates
-**Solution:** Endpoint-backed data refreshes when the panel opens; if a refresh
-fails, prior values are retained and marked stale. Claude and Mistral sections
-label local estimates explicitly whenever endpoint data is unavailable — this
-is expected behavior, not an error.
+**Solution:** Reopen the panel after Claude Code replies and check the [snapshot setup](#claude-code-snapshots). Codex requests fresh data on open. Claude local totals and Vibe costs are estimates.
 
 ## Contributing
 

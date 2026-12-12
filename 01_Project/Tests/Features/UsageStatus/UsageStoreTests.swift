@@ -316,6 +316,15 @@ private actor FetchGate {
 /// The refresh caption is always at most one line, so a refresh never changes
 /// the section's height.
 final class RefreshLineTests: XCTestCase {
+    func testSnapshotCaptionDatesOlderSaves() throws {
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        let previousDay = now.addingTimeInterval(-86_400)
+        XCTAssertEqual(ProviderSectionView.snapshotCaption(savedAt: now, now: now),
+                       "Claude snapshot · saved " + now.formatted(date: .omitted, time: .shortened))
+        XCTAssertEqual(ProviderSectionView.snapshotCaption(savedAt: previousDay, now: now),
+                       "Claude snapshot · saved " + previousDay.formatted(date: .abbreviated, time: .shortened))
+    }
+
     func testUpdatingReplacesLastUpdatedWhileLoading() {
         let date = Date(timeIntervalSince1970: 1_800_000_000)
         XCTAssertEqual(ProviderSectionView.refreshLine(loading: true, lastUpdated: date), "Updating…")

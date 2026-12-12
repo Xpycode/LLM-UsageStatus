@@ -32,11 +32,15 @@ struct SectionFixturePreview: View {
 #Preview("Codex · stale") { SectionFixturePreview(scenario: .fixture("codex", .stale)) }
 #Preview("Codex · estimate fallback") { SectionFixturePreview(scenario: .fixture("codex", .estimateFallback)) }
 
-#Preview("Claude Code · populated") { SectionFixturePreview(scenario: .fixture("claude", .populated)) }
+#Preview("Claude Code · snapshot") { SectionFixturePreview(scenario: .fixture("claude", .populated)) }
 #Preview("Claude Code · unavailable") { SectionFixturePreview(scenario: .fixture("claude", .unavailable)) }
 #Preview("Claude Code · not detected") { SectionFixturePreview(scenario: .fixture("claude", .notDetected)) }
 #Preview("Claude Code · stale") { SectionFixturePreview(scenario: .fixture("claude", .stale)) }
 #Preview("Claude Code · estimate fallback") { SectionFixturePreview(scenario: .fixture("claude", .estimateFallback)) }
+
+#Preview("Claude Code · collapsed estimates") { SectionFixturePreview(scenario: SectionFixture.claudeCollapsedLogs) }
+#Preview("Claude Code · waiting") { SectionFixturePreview(scenario: SectionFixture.claudeWaiting(expanded: true)) }
+#Preview("Claude Code · collapsed waiting") { SectionFixturePreview(scenario: SectionFixture.claudeWaiting(expanded: false)) }
 
 #Preview("Mistral Vibe · populated") { SectionFixturePreview(scenario: .fixture("vibe", .populated)) }
 #Preview("Mistral Vibe · unavailable") { SectionFixturePreview(scenario: .fixture("vibe", .unavailable)) }
