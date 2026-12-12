@@ -1,8 +1,8 @@
 # Claude usage without Keychain prompts
 
-**Proposed for 0.5.0 · 12 December 2026 · Wave 2 complete · Wave 3 awaits authorization**
+**Proposed for 0.5.0 · 12 December 2026 · Wave 3 complete · awaiting acceptance**
 
-**Progress** 5/7 tasks complete across three waves. E1 confirmed. E2 and E3 open. Unchecked tasks are pending unless marked implemented-unverified or blocked. This file owns execution status and evidence.
+**Progress** 7/7 tasks complete across three waves. E1 confirmed. E2 and E3 open. Unchecked tasks are pending unless marked implemented-unverified or blocked. This file owns execution status and evidence.
 
 ## Goal and user journey
 
@@ -18,7 +18,7 @@ For someone without Nudge, offer a small optional capture script that can run al
 - Local read-only inspection on 12 December found Claude Code 2.1.346 with a Nudge status line script configured with a 15-second timer. It saves the complete input at `/Users/sim/Library/Application Support/Nudge/claude-status.json` and chains the previous script. Both expected windows were present. This is an observed third-party file layout, with no stability guarantee. Never copy a real payload into fixtures.
 - [Anthropic's status line reference](https://code.claude.com/docs/en/statusline) documents JSON on standard input, visible output on standard output, percentages used and Unix reset seconds. Eligible subscriber data can appear after the first response. Either window can be missing. Timers, mode changes and resets also rerun the script, and a new run may interrupt the previous one. There is no documented Fable field or server measurement timestamp for these windows.
 - [Apple's Keychain permissions](https://support.apple.com/en-gb/guide/mac-help/kychn002/26/mac/26) describe persistent access. The original prompt's recurrence remains undiagnosed. No password collection, Accessibility, dialog automation, permission changes or Claude sign-in repair. [Anthropic's credential guidance](https://code.claude.com/docs/en/legal-and-compliance) also favors keeping subscription credentials within Claude Code.
-- Waves 1 and 2 authorized separately. No live configuration edits, new provider, background daemon, polling, multi-account reconciliation, publication or release version change. No automatic Claude invocation. The promise covers this app's Claude requests only.
+- Waves 1, 2 and 3 authorized separately. No live configuration edits, new provider, background daemon, polling, multi-account reconciliation, publication or release version change. No automatic Claude invocation. The promise covers this app's Claude requests only.
 
 ## Acceptance examples
 
@@ -92,10 +92,10 @@ git diff --check
 
 ### Wave 3 — independent integration and review
 
-- [ ] **3.1 Verify the packaged flow.** Depends on 2.1 and 2.2. External gates none for offline integration.
-  - Coordinator owns .github/workflows/ci.yml, scripts/checks/check-claude-integration.sh and build products. Wire A, the provider check and the integrated fixture check into CI after building the app at the expected path. Locate the built resource, feed synthetic Claude input into the bundled script, read the output through the production provider and check normalized display and persisted history. Repeat with Nudge only, neither file, deadline crossing and a restored 0.4 cache. Check the installed resource path against Help.
+- [x] **3.1 Verify the packaged flow.** Depends on 2.1 and 2.2. External gates none for offline integration.
+  - Coordinator owns .github/workflows/ci.yml, scripts/checks/check-claude-integration.sh, its ClaudeIntegrationCheck.swift fixture and build products. Wire A, the provider check and the integrated fixture check into CI after building the app at the expected path. Locate the built resource, feed synthetic Claude input into the bundled script, read the output through the production provider and check normalized display and persisted history. Repeat with Nudge only, neither file, deadline crossing and a restored 0.4 cache. Check the installed resource path against Help.
   - Pass A–D and `bash scripts/checks/check-claude-integration.sh` after C. Keep signed release packaging outside this plan.
-- [ ] **3.2 Review privacy and regressions independently.** Depends on 2.1 and 2.2. External gates none.
+- [x] **3.2 Review privacy and regressions independently.** Depends on 2.1 and 2.2. External gates none.
   - Own only the review record beside this plan. Inspect the integrated source and instructions read-only. Check disabled behavior, no credential/Claude network path, data minimization, hostile files, CLI coexistence, refresh semantics, cache migration, fallback and preserved Codex/Vibe behavior.
   - Run `git diff --check` and inspect the complete change against the recorded execution baseline including new files. Return findings to owners, then repeat affected A–D checks. Coordinator reviews 3.1 wiring separately before acceptance.
 
@@ -123,3 +123,5 @@ E2 and E3 can proceed independently. Pending checks block their claims and overa
 | 1 integration | Coordinator and independent reviewer | C passed with isolated derived data and cached packages. The bundled capture script matched source and fed both expected windows to the reader. D passed. [Session evidence](../../sessions/2026-12-12.md) | e0aa7a4 | User limited execution to Wave 1. E1–E3 open. |
 | 2.1 | Fresh provider and fixture agents. Coordinator owned AppDelegate, HUD, caption tests and log-read failure correction after independent review. | A snapshot, B, C and offline provider passed. No source matches for retired credential or endpoint references. E1 confirmed. Atlas showed synthetic 80% and 35% left with one save caption in both views. [Evidence](../../sessions/2026-12-12.md#wave-2) | 4613890 | Ready for 3.1 and 3.2. E2 and E3 remain open. |
 | 2.2 | Fresh documentation agent in parallel | D, A capture, all nine Help topics and links, setup and rollback replay in isolated home with spaces passed. | 4613890 | Stopped at requested Wave 2 boundary. No release. |
+| 3.1 | Coordinator in parallel with 3.2 | A–D, provider and packaged integration passed. Compared bundled Help and script to source, checked installed path, legacy cache, both sources, display expiry, absence and decoded history. Reviewed CI order, paths and YAML locally. [Evidence](../../sessions/2026-12-12.md#wave-3) | d48ca32 | E2 requires authorized hosted CI on candidate. |
+| 3.2 | Fresh independent [review](REVIEW.md) of 0eebc16..eb0f8a3. Coordinator fixed both findings. | Overflow regression failed before guard, then passed across categories, lines and files. Atlas confirmed estimated hover text and unmarked reported values. A–D and integration green after fixes. | d48ca32 | E3 partial. See [remaining acceptance](../../sessions/2026-12-12.md#resume-wave-3). |

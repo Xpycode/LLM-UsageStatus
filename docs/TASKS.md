@@ -2,7 +2,7 @@
 
 ## Active plan
 
-[Claude usage without Keychain prompts](plans/2026-12-12-claude-statusline/IMPLEMENTATION_PLAN.md) — Wave 3 tasks 3.1 and 3.2 ready on request. Hosted and product acceptance remain open.
+[Claude usage without Keychain prompts](plans/2026-12-12-claude-statusline/IMPLEMENTATION_PLAN.md) — Awaiting hosted and product acceptance.
 
 ## Previous releases
 

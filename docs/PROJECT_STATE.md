@@ -1,6 +1,6 @@
 # PROJECT_STATE — LLM-UsageStatus
 
-**Last updated:** 2026-12-12 (Wave 2 checkpoint)
+**Last updated:** 2026-12-12 (Wave 3 checkpoint)
 
 **Phase:** Implementation <!-- Phase changed: 2026-12-12 -->
 
@@ -15,20 +15,20 @@ Swift/SwiftUI, macOS 15+, XcodeGen, non-sandboxed; Developer ID-signed and notar
 - **Distribution:** [GitHub release](https://github.com/Xpycode/LLM-UsageStatus/releases/tag/v0.4.0), signed Sparkle feed, Homebrew cask and website live. GitHub/Homebrew/website downloads share SHA-256 `532741e3ff507b0b37da7f7f37610c239d49c18647c8e33e0fbe30af4bad0ef4` (4,592,282 bytes). Website source commit `e895ea7`.
 - **Update acceptance:** user supplied screenshots of the live 0.3.0 → 0.4.0 offer/download/install/relaunch and Settings 0.4.0 (400). Installed executable matches the release; signature, staple and Gatekeeper verified read-only. No user-desktop control performed.
 - **Status:** 0.4.0 release complete. Release artifacts remain in ignored `dist/0.4.0/`. Evidence is tracked in `docs/verification/2026-12-09-v0.4.0/`.
-- **Execution:** [Claude usage without Keychain prompts](plans/2026-12-12-claude-statusline/IMPLEMENTATION_PLAN.md) — Wave 3 tasks 3.1 and 3.2 ready on request. E1 confirmed. E2 and E3 remain open.
-- **Next:** Check packaged snapshot reading and CI wiring, then complete independent review and acceptance. The installed release still uses Claude OAuth.
+- **Execution:** [Claude usage without Keychain prompts](plans/2026-12-12-claude-statusline/IMPLEMENTATION_PLAN.md) — Wave 3 tasks 3.1 and 3.2 complete (7/7). Awaiting E2 hosted CI and E3 product acceptance.
+- **Next:** Run hosted CI when authorized and finish upgrade and live Claude acceptance. The installed release still uses Claude OAuth.
 - **Deferred:** 5 open Backlog items (#14–#17, #19) and 5 unplanned Inbox observations/ideas; historical mapped/completed entries remain for reference.
 
 ## Recent
 
+- 2026-12-12: Packaged Claude capture passed offline. Fixed extreme transcript counts and missing estimate text in hover summaries.
 - 2026-12-12: The development build reads Claude snapshots without Keychain access. Atlas verified both views with synthetic Nudge data.
 - 2026-12-12: Claude snapshot reader, capture script and history compatibility passed offline checks. The app and test bundle compiled.
 - 2026-12-09: 0.4.0 published across all channels; checksums, Homebrew and user-operated Sparkle update verified. Atlas upgrade/preferences smoke passed; task helper apps/test install and local preview server cleaned up.
 - 2026-12-09: new features accepted, independently reviewed and committed; CI passed.
-- 2026-11-15: 0.3.0 released (Sparkle, Claude headlines and pace gauges).
 
 ## Handoff
 
-- Current handoff: [2026-12-12 — Wave 2 checkpoint](sessions/2026-12-12.md#resume).
+- Current handoff: [2026-12-12 — Wave 3 checkpoint](sessions/2026-12-12.md#resume-wave-3).
 - Publication receipt: [0.4.0 evidence](verification/2026-12-09-v0.4.0/publication.json).
 - Decisions: `docs/decisions.md`; backlog: `docs/TASKS.md`.
