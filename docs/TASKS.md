@@ -1,6 +1,12 @@
 # TASKS
 
-- **Standalone release complete (2026-12-09):** **0.4.0 (400)** published: Codex collapsed-credit toggle/counters and all-provider 30-day history. Review, CI, signed/notarized universal artifact, Atlas smoke, GitHub/Sparkle/Homebrew/website checks and user-operated 0.3.0 → 0.4.0 update passed. No active plan; existing backlog remains deferred. Evidence: `docs/verification/2026-12-09-v0.4.0/publication.json`.
+## Active plan
+
+[Claude usage without Keychain prompts](plans/2026-12-12-claude-statusline/IMPLEMENTATION_PLAN.md) — Wave 2 tasks 2.1 and 2.2 ready on request. E1 applies to caption placement.
+
+## Previous releases
+
+- **Standalone release complete (2026-12-09):** **0.4.0 (400)** published: Codex collapsed-credit toggle/counters and all-provider 30-day history. Review, CI, signed/notarized universal artifact, Atlas smoke, GitHub/Sparkle/Homebrew/website checks and user-operated 0.3.0 → 0.4.0 update passed. Evidence: `docs/verification/2026-12-09-v0.4.0/publication.json`.
 
 - **Plan (retired 2026-10-29):** `docs/plans/2026-10-29-multi-provider-hud/IMPLEMENTATION_PLAN.md` — **COMPLETE**: 17/17 code tasks, E1 passed, E2 passed (notarized 0.1.0, Apple verdict Accepted, stapled, spctl clean). It stays in place as the permanent execution record.
 - **Plan (retired 2026-11-08):** `docs/plans/2026-11-06-settings-window/IMPLEMENTATION_PLAN.md` — **COMPLETE**: Settings window (launch at login, shortcut rebinding, About), 8/8 tasks (CI 204 green, 288f5ab), E1 passed. It stays in place as the permanent execution record.
