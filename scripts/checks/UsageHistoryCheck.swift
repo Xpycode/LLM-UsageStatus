@@ -99,6 +99,72 @@ import Foundation
         await task?.value
         let storeArchive = try read("vibe")
         precondition(storeArchive.entries.last!.outcome == .unavailable && storeArchive.entries.last!.section == nil)
-        print("PASS: full snapshots, numeric/source metadata, timestamps, failures, reload, three providers, boundaries, retention, clock rollback, corruption/schema preservation, cap, store integration")
+        try await checkClaudeUpgrade(root: root, now: now)
+        print("PASS: full snapshots, numeric/source metadata, timestamps, failures, reload, three providers, boundaries, retention, clock rollback, corruption/schema preservation, cap, store integration, Claude upgrade and expiry")
+    }
+
+    @MainActor
+    static func checkClaudeUpgrade(root: URL, now: Date) async throws {
+        let directory = root.appending(path: "upgrade")
+        let cache = SectionStateCache(fileURL: directory.appending(path: "seed.json"))
+        let history = UsageHistory(directory: directory)
+        let file = directory.appending(path: "claude.json")
+        let short = now.addingTimeInterval(60)
+        let weekly = now.addingTimeInterval(3600)
+        let savedAt = now.addingTimeInterval(-120)
+        var old = ProviderSection(headlines: [
+            SectionHeadline(id: "seven-day", windowLabel: "Weekly", fractionLeft: 0.6, resetsAt: weekly,
+                            subMeters: [SectionMeter(id: "fable", label: "Fable", fraction: 0.2)!])!
+        ], lastUpdated: savedAt)
+        old.historyContext = UsageHistoryContext(source: .claudeEndpoint)
+        var logs = ProviderSection(glanceLine: SectionGlanceLine("Sign-in expired", isEstimate: true),
+                                   note: .refreshClaudeSignIn, lastUpdated: savedAt)
+        logs.historyContext = UsageHistoryContext(source: .claudeLocalLogs)
+        cache.store(ProviderSection(lastUpdated: now), for: "codex")
+        for legacy in [old, logs, ProviderSection(lastUpdated: now)] {
+            cache.store(legacy, for: "claude")
+            let launch = UsageStore(providerID: "claude", displayName: "Claude", fetch: { .unavailable }, cache: cache, usesClaudeSnapshots: true)
+            precondition(launch.section == nil && launch.lastUpdated == nil)
+            precondition(cache.loadSections()["codex"]?.lastUpdated == now)
+        }
+        let archive = Archive(entries: [logs, old].map {
+            UsageHistory.Entry(observedAt: savedAt, trigger: .panelOpen, outcome: .success, section: $0, boundaries: [])
+        })
+        try JSONEncoder().encode(archive).write(to: file)
+        var value = ProviderSection(
+            meters: [SectionMeter(id: "five-hour-limit", label: "Short", fraction: 0.2)!,
+                     SectionMeter(id: "seven-day-limit", label: "Weekly", fraction: 0.65)!],
+            deadlines: [.init(id: "five-hour-reset", label: "Short", date: short),
+                        .init(id: "seven-day-reset", label: "Weekly", date: weekly)],
+            headlines: [SectionHeadline(id: "five-hour", windowLabel: "Short", fractionLeft: 0.8, resetsAt: short)!,
+                        SectionHeadline(id: "seven-day", windowLabel: "Weekly", fractionLeft: 0.35, resetsAt: weekly)!],
+            lastUpdated: savedAt)
+        value.historyContext = UsageHistoryContext(source: .claudeStatusLine)
+        let snapshot = value
+        let store = UsageStore(providerID: "claude", displayName: "Claude", fetch: { .populated(snapshot) },
+                               cache: cache, history: history, usesClaudeSnapshots: true)
+        await store.refresh(trigger: .panelOpen)?.value
+        await store.refresh(trigger: .panelOpen)?.value
+        let failure = UsageStore(providerID: "claude", displayName: "Claude", fetch: { .unavailable },
+                                 cache: cache, history: history, usesClaudeSnapshots: true)
+        precondition(failure.section == snapshot)
+        await failure.refresh(trigger: .resetDeadline)?.value
+        precondition(failure.isStale && failure.error == .updateFailed)
+        let active = failure.displaySection(at: short)
+        precondition(active?.headlines.map(\.id) == ["seven-day"] && active?.meters.map(\.label) == ["Weekly"])
+        precondition(active?.deadlines.map(\.date) == [weekly] && failure.section?.deadlines.count == 2)
+        let expired = failure.displaySection(at: weekly)
+        precondition(expired?.headlines.isEmpty == true && expired?.meters.isEmpty == true && expired?.deadlines.isEmpty == true)
+        precondition(expired?.glanceLine?.text == SectionNote.claudeLimitsUnavailable.text)
+        precondition(UsageHistory.boundaries(from: snapshot, to: active!).contains(.windowReset))
+        precondition(UsageHistory.boundaries(from: snapshot, to: logs).contains(.sourceChanged))
+        await store.refresh(trigger: .panelOpen)?.value
+        let saved = try JSONDecoder().decode(Archive.self, from: Data(contentsOf: file))
+        precondition(saved.version == 1 && saved.entries.count == 6)
+        precondition(saved.entries[0].section == logs && saved.entries[1].section == old)
+        precondition(saved.entries[2].boundaries.contains(.sourceChanged))
+        precondition(saved.entries[3].boundaries == [.identityUnknown] && saved.entries[3].observedAt > savedAt)
+        precondition(saved.entries[4].outcome == .unavailable && saved.entries[4].section == nil)
+        precondition(saved.entries[5].boundaries.contains(.refreshFailed) && saved.entries[5].section == snapshot)
     }
 }

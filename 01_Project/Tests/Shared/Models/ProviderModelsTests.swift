@@ -2,6 +2,20 @@ import XCTest
 @testable import LLMUsageStatus
 
 final class ProviderModelsTests: XCTestCase {
+    func testOnlySnapshotGaugesDisappearAtExactReset() {
+        let headline = SectionHeadline(id: "five-hour", windowLabel: "Short", fractionLeft: 0.8,
+                                       resetsAt: referenceDate)!
+        var section = ProviderSection(headlines: [headline], lastUpdated: referenceDate.addingTimeInterval(-60))
+        section.historyContext = UsageHistoryContext(source: .codexEndpoint)
+        XCTAssertEqual(section.forDisplay(at: referenceDate), section)
+        section.historyContext = UsageHistoryContext(source: .claudeStatusLine)
+        XCTAssertEqual(section.forDisplay(at: referenceDate.addingTimeInterval(-1)).headlines, [headline])
+        XCTAssertTrue(section.forDisplay(at: referenceDate).headlines.isEmpty)
+        XCTAssertEqual(section.forDisplay(at: referenceDate.addingTimeInterval(1)).glanceLine?.text,
+                       SectionNote.claudeLimitsUnavailable.text)
+        XCTAssertEqual(section.headlines, [headline])
+    }
+
     private let referenceDate = Date(timeIntervalSince1970: 2_000_000_000)
 
     func testMeterClampsFiniteFractionsAndRejectsNonFinite() {

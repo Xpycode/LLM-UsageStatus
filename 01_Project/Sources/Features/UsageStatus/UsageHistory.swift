@@ -60,7 +60,8 @@ actor UsageHistory {
             if let section {
                 if let previous = archive.entries.last(where: { $0.outcome == .success })?.section {
                     boundaries += Self.boundaries(from: previous, to: section)
-                } else if section.historyContext?.source == .claudeEndpoint {
+                } else if section.historyContext?.source == .claudeEndpoint
+                            || section.historyContext?.source == .claudeStatusLine {
                     boundaries.append(.identityUnknown)
                 }
                 if let last = archive.entries.last, last.outcome != .success { boundaries.append(.refreshFailed) }
@@ -81,9 +82,12 @@ actor UsageHistory {
     nonisolated static func boundaries(from previous: ProviderSection, to current: ProviderSection) -> [Boundary] {
         var result: [Boundary] = []
         guard let before = previous.historyContext, let after = current.historyContext else { return [.identityUnknown] }
-        guard before.source == after.source else { return [.sourceChanged] }
+        guard before.source == after.source else {
+            return after.source == .claudeStatusLine ? [.sourceChanged, .identityUnknown] : [.sourceChanged]
+        }
         if before.accountScope != after.accountScope { return [.accountChanged] }
-        if (after.source == .codexEndpoint || after.source == .claudeEndpoint), after.accountScope == nil {
+        if after.source == .claudeStatusLine ||
+            ((after.source == .codexEndpoint || after.source == .claudeEndpoint) && after.accountScope == nil) {
             result.append(.identityUnknown)
         }
         if previous.headlines.map(\.resetsAt) != current.headlines.map(\.resetsAt)

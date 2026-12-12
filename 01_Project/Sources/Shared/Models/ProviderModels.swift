@@ -62,11 +62,13 @@ enum SectionFailureMessage: Equatable, Sendable {
 /// run to end a degraded state. A closed enum, like the failure copy above:
 /// fixed, pre-approved text only — raw strings cannot cross the seam.
 enum SectionNote: String, Equatable, Sendable, Codable {
-    /// Claude local fallback: the sign-in token is refreshed by Claude Code.
+    /// Legacy Claude fallback, retained for version 1 history.
     case refreshClaudeSignIn
+    case claudeLimitsUnavailable
 
     var text: String {
         switch self {
+        case .claudeLimitsUnavailable: "Claude limits unavailable. Waiting for a status line update."
         case .refreshClaudeSignIn: "Run Claude Code to refresh the sign-in."
         }
     }
@@ -149,6 +151,23 @@ struct ProviderSection: Equatable, Sendable, Codable {
 }
 
 extension ProviderSection {
+    /// The view supplies its ticking clock. Keep the original deadlines available
+    /// to the renewal scheduler even while a refresh is in flight or has failed.
+    func forDisplay(at now: Date) -> ProviderSection {
+        guard historyContext?.source == .claudeStatusLine else { return self }
+        let active = headlines.filter { ($0.resetsAt ?? .distantPast) > now }
+        let labels = Set(active.map(\.windowLabel))
+        let waiting = SectionGlanceLine(SectionNote.claudeLimitsUnavailable.text)
+        var display = ProviderSection(
+            meters: meters.filter { labels.contains($0.label) },
+            deadlines: deadlines.filter { deadline in
+                active.contains { $0.windowLabel == deadline.label && $0.resetsAt == deadline.date }
+            },
+            headlines: active, glanceLine: active.isEmpty ? waiting : nil, lastUpdated: lastUpdated)
+        display.historyContext = historyContext
+        return display
+    }
+
     /// Window length for a deadline, taken from the headline that names the
     /// same window (the providers label both alike); nil when none does.
     func windowDuration(for deadline: SectionDeadline) -> TimeInterval? {

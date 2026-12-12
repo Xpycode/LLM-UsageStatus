@@ -3,6 +3,47 @@ import XCTest
 
 final class UsageStoreTests: XCTestCase {
     @MainActor
+    func testClaudeSnapshotExpiryDuringRefreshAndRecoveryAfterFailure() async throws {
+        let file = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: file) }
+        let cache = SectionStateCache(fileURL: file)
+        let now = Date()
+        let reset = now.addingTimeInterval(3600)
+        var snapshot = ProviderSection(
+            deadlines: [.init(id: "five-hour-reset", label: "Short", date: reset)],
+            headlines: [SectionHeadline(id: "five-hour", windowLabel: "Short", fractionLeft: 0.8, resetsAt: reset)!],
+            lastUpdated: now)
+        snapshot.historyContext = UsageHistoryContext(source: .claudeStatusLine)
+        cache.store(snapshot, for: "claude")
+        cache.store(ProviderSection(lastUpdated: now), for: "vibe")
+        let gate = FetchGate()
+        let store = UsageStore(providerID: "claude", displayName: "Claude", fetch: { await gate.fetch() },
+                               cache: cache, usesClaudeSnapshots: true)
+        let task = try XCTUnwrap(store.refresh())
+        await gate.waitUntilStarted()
+        XCTAssertTrue(store.loading)
+        XCTAssertEqual(store.displaySection(at: reset)?.headlines, [])
+        XCTAssertEqual(store.section?.deadlines.first?.date, reset)
+        await gate.finish(with: .unavailable)
+        await task.value
+        XCTAssertTrue(store.isStale)
+        XCTAssertEqual(store.displaySection(at: reset)?.headlines, [])
+        let recovery = try XCTUnwrap(store.refresh())
+        await gate.waitUntilStarted()
+        await gate.finish(with: .populated(snapshot))
+        await recovery.value
+        XCTAssertFalse(store.isStale)
+        XCTAssertNil(store.error)
+        let absent = try XCTUnwrap(store.refresh())
+        await gate.waitUntilStarted()
+        await gate.finish(with: .notDetected)
+        await absent.value
+        XCTAssertTrue(store.isNotDetected)
+        XCTAssertNil(store.section)
+        XCTAssertEqual(Set(cache.loadSections().keys), ["vibe"])
+    }
+
+    @MainActor
     func testInitialFailureShowsSafeErrorWithoutInventingDataOrTimestamp() async throws {
         let store = UsageStore(providerID: "test", displayName: "Test") { .unavailable }
 

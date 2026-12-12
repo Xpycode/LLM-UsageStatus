@@ -42,18 +42,27 @@ struct SectionStateCache: Sendable {
             return [:]
         }
         do {
-            return try JSONDecoder().decode([String: ProviderSection].self, from: data)
+            // A future or damaged source tag must not discard sibling providers.
+            return try JSONDecoder().decode([String: CachedSection].self, from: data).compactMapValues(\.value)
         } catch {
             log("decode", error)
             return [:]
         }
     }
 
-    /// Persists one provider's current section, preserving the others. The
+    private struct CachedSection: Decodable {
+        let value: ProviderSection?
+
+        init(from decoder: Decoder) throws {
+            value = try? ProviderSection(from: decoder)
+        }
+    }
+
+    /// Persists one provider's current section (nil removes it), preserving the others. The
     /// caller (the store, on the main actor) serializes writes; failures are
     /// logged but never surfaced — a lost cache write only costs the
     /// next-launch seed.
-    func store(_ section: ProviderSection, for providerID: String) {
+    func store(_ section: ProviderSection?, for providerID: String) {
         var sections = loadSections()
         sections[providerID] = section
         let directory = fileURL.deletingLastPathComponent()

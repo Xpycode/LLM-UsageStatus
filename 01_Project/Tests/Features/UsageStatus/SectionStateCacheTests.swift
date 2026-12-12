@@ -4,6 +4,18 @@ import XCTest
 /// Last-known-state persistence: write/read round-trips of the credentials-free
 /// display model, and tolerant behavior on missing or corrupt storage.
 final class SectionStateCacheTests: XCTestCase {
+    func testUnknownClaudeSourcePreservesOtherSections() throws {
+        let json = """
+        {"claude":{"rows":[],"meters":[],"deadlines":[],"lastUpdated":800000000,
+                   "historyContext":{"source":"unknown","metrics":[]}},
+         "codex":{"rows":[],"meters":[],"deadlines":[],"lastUpdated":800000001},
+         "vibe":{"rows":[],"meters":[],"deadlines":[],"lastUpdated":800000002}}
+        """
+        try Data(json.utf8).write(to: fileURL)
+        let cache = SectionStateCache(fileURL: fileURL)
+        XCTAssertEqual(Set(cache.loadSections().keys), ["codex", "vibe"])
+    }
+
     private var fileURL: URL!
 
     override func setUp() {

@@ -25,18 +25,17 @@ final class UsageStore: ObservableObject {
     /// unit tests run without it or on an injected file.
     private let history: UsageHistory?
     private let cache: SectionStateCache?
+    private let usesClaudeSnapshots: Bool
 
-    init(provider: any Provider, cache: SectionStateCache? = nil, history: UsageHistory? = nil) {
-        self.providerID = provider.id
-        self.displayName = provider.displayName
-        self.fetch = { await provider.refresh() }
-        self.history = history
-        self.cache = cache
-        seedFromCache()
+    convenience init(provider: any Provider, cache: SectionStateCache? = nil, history: UsageHistory? = nil,
+                     usesClaudeSnapshots: Bool = false) {
+        self.init(providerID: provider.id, displayName: provider.displayName, fetch: { await provider.refresh() },
+                  cache: cache, history: history, usesClaudeSnapshots: usesClaudeSnapshots)
     }
 
     init(providerID: String, displayName: String, fetch: @escaping @Sendable () async -> ProviderSectionState,
-         cache: SectionStateCache? = nil, history: UsageHistory? = nil) {
+         cache: SectionStateCache? = nil, history: UsageHistory? = nil, usesClaudeSnapshots: Bool = false) {
+        self.usesClaudeSnapshots = usesClaudeSnapshots && providerID == "claude"
         self.providerID = providerID
         self.displayName = displayName
         self.fetch = fetch
@@ -50,8 +49,24 @@ final class UsageStore: ObservableObject {
     /// that refresh fails.
     private func seedFromCache() {
         guard let cache, let cached = cache.loadSections()[providerID] else { return }
-        section = cached
+        if usesClaudeSnapshots {
+            // Old local summaries also embedded sign-in advice in their glance text.
+            switch cached.historyContext?.source {
+            case .claudeStatusLine:
+                section = cached.forDisplay(at: Date())
+            case .claudeLocalLogs where cached.note == .claudeLimitsUnavailable:
+                section = cached
+            default:
+                return
+            }
+        } else {
+            section = cached
+        }
         lastUpdated = cached.lastUpdated
+    }
+
+    func displaySection(at now: Date) -> ProviderSection? {
+        section?.forDisplay(at: now)
     }
 
     /// Returns nil when a refresh is already in flight. The returned task can be
@@ -76,7 +91,12 @@ final class UsageStore: ObservableObject {
                 isNotDetected = false
                 cache?.store(updated, for: providerID)
             case .notDetected:
-                // Retain prior values: they may be stale but are not wrong.
+                // A missing Claude installation invalidates the previous snapshot.
+                if usesClaudeSnapshots, section != nil {
+                    section = nil
+                    lastUpdated = nil
+                    cache?.store(nil, for: providerID)
+                }
                 isNotDetected = true
                 isStale = section != nil
                 error = nil

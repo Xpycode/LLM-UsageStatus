@@ -3,7 +3,7 @@ import Foundation
 /// Numeric facts alongside the display snapshot. Never parse localized display strings.
 struct UsageHistoryContext: Codable, Equatable, Sendable {
     enum Source: String, Codable, Sendable {
-        case codexEndpoint, claudeEndpoint, claudeLocalLogs, vibeLocalLogs
+        case codexEndpoint, claudeEndpoint, claudeStatusLine, claudeLocalLogs, vibeLocalLogs
     }
     struct Metric: Codable, Equatable, Sendable {
         enum Kind: String, Codable, Sendable {
