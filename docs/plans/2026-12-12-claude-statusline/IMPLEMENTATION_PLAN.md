@@ -2,7 +2,7 @@
 
 **Proposed for 0.5.0 · 12 December 2026 · Wave 3 complete · awaiting acceptance**
 
-**Progress** 7/7 tasks complete across three waves. E1 confirmed. E2 and E3 open. Unchecked tasks are pending unless marked implemented-unverified or blocked. This file owns execution status and evidence.
+**Progress** 7/7 tasks complete across three waves. E1 and E2 passed. E3 synthetic checks passed, live confirmation pending. Unchecked tasks are pending unless marked implemented-unverified or blocked. This file owns execution status and evidence.
 
 ## Goal and user journey
 
@@ -125,3 +125,5 @@ E2 and E3 can proceed independently. Pending checks block their claims and overa
 | 2.2 | Fresh documentation agent in parallel | D, A capture, all nine Help topics and links, setup and rollback replay in isolated home with spaces passed. | 4613890 | Stopped at requested Wave 2 boundary. No release. |
 | 3.1 | Coordinator in parallel with 3.2 | A–D, provider and packaged integration passed. Compared bundled Help and script to source, checked installed path, legacy cache, both sources, display expiry, absence and decoded history. Reviewed CI order, paths and YAML locally. [Evidence](../../sessions/2026-12-12.md#wave-3) | d48ca32 | E2 requires authorized hosted CI on candidate. |
 | 3.2 | Fresh independent [review](REVIEW.md) of 0eebc16..eb0f8a3. Coordinator fixed both findings. | Overflow regression failed before guard, then passed across categories, lines and files. Atlas confirmed estimated hover text and unmarked reported values. A–D and integration green after fixes. | d48ca32 | E3 partial. See [remaining acceptance](../../sessions/2026-12-12.md#resume-wave-3). |
+| E2 | Coordinator, authorized feature branch push | [CI #58](https://github.com/Xpycode/LLM-UsageStatus/actions/runs/49033773937) passed on macOS 15 including packaged checks and 267 hosted tests with zero failures. | c2f290f | Passed |
+| E3 | Coordinator, Atlas helper | [Upgrade and recovery](../../sessions/2026-12-12.md#acceptance) passed alongside previous visual checks. | d48ca32 source unchanged at c2f290f | Await live Claude confirmation. |

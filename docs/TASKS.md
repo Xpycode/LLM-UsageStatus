@@ -2,7 +2,7 @@
 
 ## Active plan
 
-[Claude usage without Keychain prompts](plans/2026-12-12-claude-statusline/IMPLEMENTATION_PLAN.md) — Awaiting hosted and product acceptance.
+[Claude usage without Keychain prompts](plans/2026-12-12-claude-statusline/IMPLEMENTATION_PLAN.md) — Awaiting live Claude confirmation.
 
 ## Previous releases
 
