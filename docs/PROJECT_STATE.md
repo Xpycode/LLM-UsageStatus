@@ -1,6 +1,6 @@
 # PROJECT_STATE — LLM-UsageStatus
 
-**Last updated:** 2026-12-12 (Claude acceptance)
+**Last updated:** 2026-12-12 (Claude snapshots merged)
 
 **Phase:** Implementation <!-- Phase changed: 2026-12-12 -->
 
@@ -16,11 +16,11 @@ Swift/SwiftUI, macOS 15+, XcodeGen, non-sandboxed; Developer ID-signed and notar
 - **Update acceptance:** user supplied screenshots of the live 0.3.0 → 0.4.0 offer/download/install/relaunch and Settings 0.4.0 (400). Installed executable matches the release; signature, staple and Gatekeeper verified read-only. No user-desktop control performed.
 - **Status:** 0.4.0 release complete. Release artifacts remain in ignored `dist/0.4.0/`. Evidence is tracked in `docs/verification/2026-12-09-v0.4.0/`.
 - **Next:** Decide when to release the accepted Claude snapshot changes. The installed 0.4.0 release still uses Claude OAuth.
-- **Deferred:** 5 open Backlog items (#14–#17, #19) and 5 unplanned Inbox observations/ideas; historical mapped/completed entries remain for reference.
+- **Deferred:** 4 open Backlog items (#14–#16, #19) and 3 unplanned Inbox observations/ideas; historical mapped/completed entries remain for reference.
 
 ## Recent
 
-- 2026-12-12: User accepted [Claude usage without Keychain prompts](plans/2026-12-12-claude-statusline/IMPLEMENTATION_PLAN.md). All seven tasks and three acceptance gates are complete.
+- 2026-12-12: User accepted [Claude usage without Keychain prompts](plans/2026-12-12-claude-statusline/IMPLEMENTATION_PLAN.md). Merged into main with all seven tasks and three acceptance gates complete.
 - 2026-12-12: All 267 hosted tests passed. Atlas verified upgrade, stale warnings and recovery.
 - 2026-12-12: Packaged Claude capture passed offline. Fixed extreme transcript counts and missing estimate text in hover summaries.
 - 2026-12-12: The development build reads Claude snapshots without Keychain access. Atlas verified both views with synthetic Nudge data.
@@ -28,6 +28,6 @@ Swift/SwiftUI, macOS 15+, XcodeGen, non-sandboxed; Developer ID-signed and notar
 
 ## Handoff
 
-- Current handoff: [2026-12-12 — Claude acceptance](sessions/2026-12-12.md#resume-acceptance).
+- Current handoff: [2026-12-12 — Claude snapshots merged](sessions/2026-12-12.md#resume-main).
 - Publication receipt: [0.4.0 evidence](verification/2026-12-09-v0.4.0/publication.json).
 - Decisions: `docs/decisions.md`; backlog: `docs/TASKS.md`.

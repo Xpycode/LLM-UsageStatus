@@ -74,7 +74,7 @@ Retained for discoverability; items map into plan tasks (executed work tracks th
     Claude Code, and tools that polled it saw persistent 429s (October 2026). Shape, sources and the
     "N available" arithmetic are in `docs/plans/2026-11-12-v0.3.0/research/findings.md` (R2). Decide
     whether to impersonate the CLI surface at all before scoping a row like Codex's "Reset passes".
-17. **Claude decoder: pre-0.3.0 `try?` and the `util=` notice log** (2026-11-12, 0.3.0 review in 3.2;
+17. **Resolved 2026-12-12** by removal of the Claude OAuth service in 4613890. **Claude decoder: pre-0.3.0 `try?` and the `util=` notice log** (2026-11-12, 0.3.0 review in 3.2;
     should-fix, not blocking, predates 0.3.0 — all present in `v0.2.2`): `ClaudeOAuthUsageService.swift`
     `Envelope.init` (`five_hour`/`seven_day`), `Window.init` (`utilization`, `resets_at`) and
     `FlexibleReset` swallow decode errors with `try?` against the project rule, so a malformed window
@@ -102,7 +102,7 @@ Retained for discoverability; items map into plan tasks (executed work tracks th
 - **"Last updated 14. Nov 2026 at 22:08:15" mixes locales** (2026-11-14, seen in the user's
   screenshots, predates the gauge, not confirmed as worth fixing): the date follows the system
   locale (German) but "at" is English text around it.
-- **Claude usage key diagnostic truncated; new response fields** (2026-11-12, E0, unconfirmed whether worth acting on): the
+- **Superseded 2026-12-12** by removal of the Claude endpoint diagnostic. **Claude usage key diagnostic truncated; new response fields** (2026-11-12, E0, unconfirmed whether worth acting on): the
   `.debug` key-names line is cut by os_log at about 1 KB (ends at `weekly_scoped_shares[allowance_percent<…>`), so later
   keys are invisible — splitting the summary over several lines would fix it. The live response also carries
   `five_hour`/`seven_day` `{limit_dollars, remaining_dollars, used_dollars, locked_reason}`, `weekly_scoped_shares[allowance_percent…]`,
@@ -144,7 +144,7 @@ Retained for discoverability; items map into plan tasks (executed work tracks th
     monotonic (`sparkle:version` = build).
 - → **Planned 2026-11-10** (0.2.2 plan): Backlog #12 and #13 (above) and the Vibe all-time tokens item (below).
 - → **Planned 2026-11-10** (0.2.2 plan, 1.4, D6). Provider on/off in Settings (user request 2026-11-10): Providers section first, three checkboxes; off = hidden + never read; all-off hint; menu items hide.
-- Short-session token-lifetime question (2026-11-06): record how long the Claude OAuth access
+- **Superseded 2026-12-12** by removal of Claude token reads. Short-session token-lifetime question (2026-11-06): record how long the Claude OAuth access
   token actually lives between Claude Code runs, to set expectations for seeing "Sign-in expired".
 
 
