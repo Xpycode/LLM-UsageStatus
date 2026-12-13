@@ -2,6 +2,7 @@
 
 | Date | Log | Summary |
 |---|---|---|
+| 2026-12-13 | [2026-12-13.md](2026-12-13.md) | 0.5.0 published on all four channels. Live in-app upgrade remains untested. |
 | 2026-12-12 | [2026-12-12.md](2026-12-12.md) | Claude snapshots accepted and merged into main. All 7 tasks and 3 gates complete. 267 hosted tests passed. Atlas verified expiry, upgrade and recovery. No release. Next decision is release timing. |
 | 2026-12-09 | [2026-12-09.md](2026-12-09.md) | 0.4.0 (400) released: credit estimates and local history accepted; review, 295 tests and headless suites passed. GitHub, Sparkle, Homebrew and website verified; user update accepted. No release gates remain. Next: optional backlog selection (5 backlog + 5 Inbox). |
 | 2026-11-15 | [2026-11-15.md](2026-11-15.md) | Pace-gauge tooltips fixed (own `HoverTip` panel; `.help` never shows in the inactive HUD); expanded view drops repeated bars. Session 2: gauge folded into 0.3.0, CHANGELOG/README (new screenshots), merged to main, CI green; **E1 passed**; refresh no longer resizes the panel (`8f06132`). Session 3: **0.3.0 released** — notarized, GitHub Release, appcast, cask (livecheck fix); in-app update 0.2.9→0.3.0 proven; installed in /Applications; old builds trashed. Next: website |

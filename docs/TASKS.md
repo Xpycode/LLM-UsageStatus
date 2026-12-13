@@ -4,11 +4,9 @@
 
 None.
 
-## Completed plans awaiting release
-
-- [Claude usage without Keychain prompts](plans/2026-12-12-claude-statusline/IMPLEMENTATION_PLAN.md) — accepted 2026-12-12, 7/7 tasks and all three gates complete.
-
 ## Previous releases
+
+- [Claude usage without Keychain prompts](plans/2026-12-12-claude-statusline/IMPLEMENTATION_PLAN.md) — accepted 2026-12-12, 7/7 tasks and all three gates complete. Published in 0.5.0 on 2026-12-13.
 
 - **Standalone release complete (2026-12-09):** **0.4.0 (400)** published: Codex collapsed-credit toggle/counters and all-provider 30-day history. Review, CI, signed/notarized universal artifact, Atlas smoke, GitHub/Sparkle/Homebrew/website checks and user-operated 0.3.0 → 0.4.0 update passed. Evidence: `docs/verification/2026-12-09-v0.4.0/publication.json`.
 

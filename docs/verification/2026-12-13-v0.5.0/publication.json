@@ -1,0 +1,37 @@
+{
+  "version": "0.5.0",
+  "build": 500,
+  "sourceCommit": "6df94eeec575baead64fa2d1841910a19df510d5",
+  "publicationCommit": "965b7a2f64991bac012edb7b1645de9874922b00",
+  "websiteCommit": "68668770b2805a3dd1f7eea5a6051e89ae997243",
+  "dmgBytes": 4550656,
+  "dmgSHA256": "db4786221e1b71c404c740ac59b087e89bfaa7a380e86f2cae0e6b5a9abe576b",
+  "appNotarization": {
+    "message": "Processing complete",
+    "id": "59fa18f9-564f-4818-9c23-98b02d3e7078",
+    "status": "Accepted"
+  },
+  "dmgNotarization": {
+    "message": "Processing complete",
+    "status": "Accepted",
+    "id": "47fd5989-d1f0-4a0d-b610-c717ab8a93ee"
+  },
+  "checks": [
+    "Release branch CI 49166052162 passed, 267 hosted tests",
+    "Apple silicon and Intel. App and DMG stapled and accepted by Gatekeeper. All 137 app bundle entries matched on mounted DMG.",
+    "Atlas helper launched the notarized build and showed 0.5.0 (500) in Settings.",
+    "GitHub release, brew fetch, website direct download and dl.php matched the DMG.",
+    "Live appcast matched. Verified Ed25519 against the 0.4.0 and 0.5.0 public key.",
+    "Homebrew style, livecheck and online audit passed.",
+    "Website invariants, canonical and cache-busted bytes, Atlas product and release notes checks passed.",
+    "Publication CI 49169329590 passed"
+  ],
+  "websiteSHA256": {
+    "downloads/llm-usagestatus.dmg": "db4786221e1b71c404c740ac59b087e89bfaa7a380e86f2cae0e6b5a9abe576b",
+    "apps/llm-usagestatus.html": "fccf7988c7d622d0d056fdcedd796e85af622cbd7ddf46002842e65de969f240",
+    "llm-usagestatus/changelog.html": "086f9c2dafab6291e7b147bcd480454e76e142be86e1446a51c9abb86d521811",
+    "sitemap.xml": "8b9dbf63baa81e2785a964122dfa7a7c4a25ddc9381bab26a583e58ca0126a14",
+    "apps.json": "d3b0bf9c3939ac5d24e795320871b96c4c52c29dc8d89f38ec33d87f7d831fee"
+  },
+  "installedUpdate": "0.4.0 to 0.5.0 not tested"
+}
