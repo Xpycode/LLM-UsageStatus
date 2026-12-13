@@ -6,23 +6,18 @@
   ![macOS](https://img.shields.io/badge/macOS-15%2B-blue)
   ![Swift](https://img.shields.io/badge/Swift-6.0-orange)
   ![License](https://img.shields.io/badge/license-MIT-green)
-  ![Version](https://img.shields.io/badge/version-0.4.0-brightgreen)
-  [![Download](https://img.shields.io/badge/Download-v0.4.0-blue?style=flat-square)](https://github.com/Xpycode/LLM-UsageStatus/releases/latest)
+  ![Version](https://img.shields.io/badge/version-0.5.0-brightgreen)
+  [![Download](https://img.shields.io/badge/Download-v0.5.0-blue?style=flat-square)](https://github.com/Xpycode/LLM-UsageStatus/releases/latest)
   [![Homebrew](https://img.shields.io/badge/Homebrew-Install-FBB040?logo=homebrew&logoColor=white)](#install-with-homebrew)
   ![Downloads](https://img.shields.io/github/downloads/Xpycode/LLM-UsageStatus/total?style=flat-square)
 
 </div>
 
-**Unreleased change for Claude Code.** This source tree uses local status line
-snapshots. The [0.4.0 download](https://github.com/Xpycode/LLM-UsageStatus/releases/tag/v0.4.0)
-still uses Claude credentials and its usage service. The Claude instructions
-and privacy details below apply to the new source build.
+## What's New in Version 0.5.0
 
-## What's New in Version 0.4.0
-
-- **Collapsed Codex credits** — optionally keep the balance visible without expanding the card.
-- **Spending estimates** — see observed credit spending over the last hour and 24 hours, plus a projected hourly/daily budget until the weekly reset.
-- **Local usage history** — retain up to 30 days of provider observations for future trends, with source, estimate and comparison-boundary metadata. No background polling or history chart is added.
+- **Claude Code without Keychain prompts.** The HUD reads local status line snapshots and no longer contacts Claude’s usage service.
+- **Upgrading from 0.4.0?** If Nudge already saves snapshots, keep your setup. Otherwise, [set up optional capture](#claude-code-snapshots) to see the gauges.
+- Reopen the panel after Claude Code replies on this Mac. Other devices’ activity may take time to appear. The status line supplies no separate Fable gauge. Existing history is preserved.
 
 See the [CHANGELOG](CHANGELOG.md) for every release.
 
@@ -242,8 +237,8 @@ Download the notarized disk image from
 [apps site](https://apps.lucesumbrarum.com/dl.php?app=llm-usagestatus)
 (macOS 15 or newer, Apple silicon and Intel).
 
-SHA-256 of `LLM-UsageStatus-0.4.0.dmg`:
-`532741e3ff507b0b37da7f7f37610c239d49c18647c8e33e0fbe30af4bad0ef4`
+SHA-256 of `LLM-UsageStatus-0.5.0.dmg`:
+`db4786221e1b71c404c740ac59b087e89bfaa7a380e86f2cae0e6b5a9abe576b`
 
 1. Optionally check the download: `shasum -a 256 <file>` should print the value above.
 2. Quit any older copy of LLM Usage Status normally.

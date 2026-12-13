@@ -6,6 +6,24 @@
     <description>Release feed for LLM Usage Status, a dockless macOS HUD that shows usage for Codex, Claude Code and Mistral Vibe.</description>
     <language>en</language>
     <item>
+      <title>Version 0.5.0</title>
+      <pubDate>Sun, 13 Dec 2026 21:57:04 +0000</pubDate>
+      <sparkle:version>500</sparkle:version>
+      <sparkle:shortVersionString>0.5.0</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+      <description><![CDATA[<p><strong>Claude Code usage without Keychain prompts</strong></p>
+<p>The HUD now reads 5-hour and 7-day limits from Claude Code’s local status line. It no longer reads Claude credentials or contacts Claude’s usage service. Your existing history stays on this Mac.</p>
+<p><strong>Before upgrading from 0.4.0</strong></p>
+<ul>
+<li>If Nudge already saves Claude snapshots, no setup is needed.</li>
+<li>Otherwise, follow the <a href="https://github.com/Xpycode/LLM-UsageStatus/blob/v0.5.0/01_Project/Resources/Help/help-claude-code.md#optional-setup-without-nudge">optional capture instructions</a> to keep the gauges. Without active limits you may see estimates from local logs or a waiting message.</li>
+<li>Reopen the panel after Claude Code replies on this Mac. The HUD no longer refreshes Claude independently, so activity elsewhere may take time to appear.</li>
+<li>The status line does not report a separate Fable allowance. That gauge has been removed.</li>
+</ul>]]></description>
+      <sparkle:fullReleaseNotesLink>https://github.com/Xpycode/LLM-UsageStatus/releases/tag/v0.5.0</sparkle:fullReleaseNotesLink>
+      <enclosure url="https://github.com/Xpycode/LLM-UsageStatus/releases/download/v0.5.0/LLM-UsageStatus-0.5.0.dmg" length="4550656" type="application/octet-stream" sparkle:edSignature="ReVgwqn6wSmErtqXR2aA6AjEVb4BAn+qi8GTQVh54XBQbaMksx8d2IgSO/d7jFinA6+XTqI+aviYAWHqlrumCw=="/>
+    </item>
+    <item>
       <title>Version 0.4.0</title>
       <pubDate>Wed, 09 Dec 2026 21:50:45 +0000</pubDate>
       <sparkle:version>400</sparkle:version>
