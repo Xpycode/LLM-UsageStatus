@@ -2,7 +2,7 @@
 
 | Date | Log | Summary |
 |---|---|---|
-| 2026-12-17 | [2026-12-17.md](2026-12-17.md) | Kept Claude gauges through empty updates and fixed reads after disable. All 269 hosted tests passed. Published 0.5.1 and confirmed the user’s installed update. |
+| 2026-12-17 | [2026-12-17.md](2026-12-17.md) | Kept Claude gauges through empty updates and fixed reads after disable. All 269 hosted tests passed. Published 0.5.1 and confirmed the user’s installed update. Removed 1.60 GB of build caches and verified both release archives. |
 | 2026-12-13 | [2026-12-13.md](2026-12-13.md) | 0.5.0 published on all four channels. Live in-app upgrade remains untested. |
 | 2026-12-12 | [2026-12-12.md](2026-12-12.md) | Claude snapshots accepted and merged into main. All 7 tasks and 3 gates complete. 267 hosted tests passed. Atlas verified expiry, upgrade and recovery. No release. Next decision is release timing. |
 | 2026-12-09 | [2026-12-09.md](2026-12-09.md) | 0.4.0 (400) released: credit estimates and local history accepted; review, 295 tests and headless suites passed. GitHub, Sparkle, Homebrew and website verified; user update accepted. No release gates remain. Next: optional backlog selection (5 backlog + 5 Inbox). |

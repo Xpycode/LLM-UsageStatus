@@ -18,7 +18,7 @@ Swift/SwiftUI, macOS 15+, XcodeGen, non-sandboxed; Developer ID-signed and notar
 
 ## Recent
 
-- 2026-12-17: Published 0.5.1 after 269 hosted tests and the revised Help check passed. The user confirmed the installed update.
+- 2026-12-17: Published 0.5.1 after 269 hosted tests and the revised Help check passed. The user confirmed the installed update. Release archive checksums passed again after build-cache cleanup.
 - 2026-12-17: Fixed a post-disable Claude snapshot read found in release review. All 269 isolated tests and six offline checks passed. The universal Release build passed. A pending action in another Atlas session blocked the hosted run and revised Help check.
 - 2026-12-17: Reproduced an idle Claude session overwriting both limits every 15 seconds. Atlas verified retention across relaunch and replacement by a weekly-only reading. The user accepted the live collapsed and expanded gauges.
 - 2026-12-13: Released 0.5.0 after 267 hosted tests passed. Atlas checked the notarized app and the live Claude setup guidance.
