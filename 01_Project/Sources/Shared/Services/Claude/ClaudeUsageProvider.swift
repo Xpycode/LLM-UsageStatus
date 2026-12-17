@@ -1,6 +1,6 @@
 import Foundation
 
-/// Read one status line snapshot on demand. Only scan transcripts when neither
+/// Read status line snapshots on demand. Only scan transcripts when neither
 /// snapshot has an active window, and never infer an allowance from token totals.
 struct ClaudeUsageProvider: Provider {
     let id = "claude"
@@ -20,27 +20,28 @@ struct ClaudeUsageProvider: Provider {
 
     func refresh() async -> ProviderSectionState {
         let observedAt = now()
-        let outcome = await snapshotReader.read(now: observedAt)
+        var outcome = await snapshotReader.read(now: observedAt)
         guard !Task.isCancelled else { return .unavailable }
-        let withoutLogs: ProviderSectionState
-        switch outcome {
-        case .snapshot(let snapshot):
-            return .populated(Self.section(for: snapshot))
-        case .absent:
-            withoutLogs = .notDetected
-        case .empty:
+        if case .snapshot(let snapshot) = outcome { return .populated(Self.section(for: snapshot)) }
+        let logs = await logAggregator.aggregate()
+        guard !Task.isCancelled else { return .unavailable }
+        // A second session can publish usable limits during a slow transcript
+        // scan. Check once more before committing to estimates, even on first launch.
+        if outcome == .empty { outcome = await snapshotReader.read(now: now()) }
+        if case .snapshot(let snapshot) = outcome { return .populated(Self.section(for: snapshot)) }
+        switch logs {
+        case .summarized(let summary):
+            let fallback = Self.section(for: summary)
+            return outcome == .empty ? .noActiveLimits(fallback) : .populated(fallback)
+        case .unavailable:
+            return .unavailable
+        case .notDetected:
+            guard outcome == .empty else { return outcome == .absent ? .notDetected : .unavailable }
             // There is evidence of Claude, but no reading or file date to display.
             var waiting = ProviderSection(glanceLine: SectionGlanceLine(SectionNote.claudeLimitsUnavailable.text),
                                           lastUpdated: observedAt)
             waiting.historyContext = UsageHistoryContext(source: .claudeStatusLine)
-            withoutLogs = .populated(waiting)
-        case .invalid, .readError:
-            withoutLogs = .unavailable
-        }
-        switch await logAggregator.aggregate() {
-        case .summarized(let summary): return .populated(Self.section(for: summary))
-        case .notDetected: return withoutLogs
-        case .unavailable: return .unavailable
+            return .noActiveLimits(waiting)
         }
     }
 

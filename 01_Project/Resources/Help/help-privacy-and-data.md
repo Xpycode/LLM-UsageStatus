@@ -8,7 +8,7 @@ LLM Usage Status is a display-only utility. It does not change anything in Codex
 - **Claude Code** — the HUD checks `$HOME/Library/Application Support/LLM-UsageStatus/claude-status.json` and then `$HOME/Library/Application Support/Nudge/claude-status.json`. It uses only rate limits from these files and falls back to local estimates from `$HOME/.claude/projects`. It never requests Claude credentials or contacts Claude's usage service.
 - **Mistral Vibe** — Vibe's local session store (`$HOME/.vibe/logs/session/unified`): the session journals and the per-session usage counters. No network request is made for Vibe.
 
-Turning a provider off stops the HUD reading its data. Independent scripts can keep saving files. See Claude Code to remove optional capture.
+Turning a provider off stops the HUD reading its data. Turning Claude Code off also cancels the current refresh and clears the saved display. Usage history stays on this Mac. Independent scripts can keep saving files. See Claude Code to remove optional capture.
 
 ## Credentials
 
@@ -20,7 +20,7 @@ Your display preferences are saved: which providers are on, the Codex 5-hour and
 
 ## Usage history
 
-Each provider refresh saves its successful display snapshot locally, including expanded details, gauges, resets, estimate labels, source information and numeric quantities. Failures are separate events with no copied stale values. The observation time and the underlying data timestamp are stored separately. Opening the panel triggers a refresh; no background polling is added.
+History records what each refresh found. When the panel shows **Previous limits**, history records any local estimates or missing limits without counting the old gauges as a new reading. Failures are separate events. The observation time and the underlying data timestamp are stored separately. Opening the panel triggers a refresh. The HUD does not poll in the background.
 
 Files `codex.json`, `claude.json` and `vibe.json` in the app's `history` subfolder hold up to 30 days of observations, pruned when that provider refreshes, capped at 10,000 events each. Reset, top-up, source and known account-change boundaries are marked. Codex account IDs are hashed; Claude account identity is unknown to the current usage reader. Local-log totals belong to this Mac's logs. No credentials, raw account IDs or raw API responses are saved. This history prepares data for future trends; there is no history chart yet.
 

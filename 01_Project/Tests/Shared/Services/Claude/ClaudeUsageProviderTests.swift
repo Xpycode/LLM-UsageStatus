@@ -7,6 +7,8 @@ import XCTest
 final class ClaudeUsageProviderTests: XCTestCase {
     func testFallback() async throws { try await ClaudeProviderFixtures().fallback() }
     func testRestartAndRecovery() async throws { try await ClaudeProviderFixtures().restart() }
+    func testCompetingSessions() async throws { try await ClaudeProviderFixtures().competingSessions() }
+    func testDisableDuringScan() async throws { try await ClaudeProviderFixtures().disableDuringScan() }
 }
 #endif
 
@@ -57,7 +59,7 @@ struct ClaudeProviderFixtures {
         let expired = await provider(after: 432000).refresh()
         try write("{}")
         for state in [expired, await source.refresh()] {
-            guard case .populated(let section) = state else { throw Failure(line: #line) }
+            guard case .noActiveLimits(let section) = state else { throw Failure(line: #line) }
             try expect(section.headlines.isEmpty && section.meters.isEmpty && section.deadlines.isEmpty)
             try expect(section.glanceLine == SectionGlanceLine(SectionNote.claudeLimitsUnavailable.text))
         }
@@ -101,6 +103,104 @@ struct ClaudeProviderFixtures {
         try write(sample)
         guard case .populated(let week) = await provider(after: 3600).refresh() else { throw Failure(line: #line) }
         try expect(week.headlines.map(\.id) == ["seven-day"] && week.rows.isEmpty)
+    }
+
+    @MainActor
+    func competingSessions() async throws {
+        defer { try? FileManager.default.removeItem(at: root) }
+        let cache = SectionStateCache(fileURL: root.appending(path: "cache.json"))
+        let history = UsageHistory(directory: root)
+        func launch() -> UsageStore {
+            UsageStore(provider: provider(), cache: cache, history: history, usesClaudeSnapshots: true)
+        }
+        try write(sample)
+        let store = launch()
+        await store.refresh(trigger: .panelOpen)?.value
+        let original = store.section
+        try expect(original?.headlines.count == 2 && !store.showingPreviousLimits)
+        try write(#"{"session_id":"idle"}"#)
+        await store.refresh(trigger: .panelOpen)?.value
+        try expect(store.section == original && store.lastUpdated == now - 60 && store.showingPreviousLimits)
+        try FileManager.default.createDirectory(at: logs, withIntermediateDirectories: true)
+        let reopened = launch()
+        try expect(reopened.showingPreviousLimits)
+        await reopened.refresh(trigger: .panelOpen)?.value
+        try expect(reopened.section == original && reopened.error == nil && reopened.showingPreviousLimits)
+        try expect(reopened.displaySection(at: now + 3600)?.headlines.map(\.id) == ["seven-day"])
+        try expect(reopened.displaySection(at: now + 432000)?.headlines.isEmpty == true)
+        struct Archive: Decodable { let entries: [UsageHistory.Entry] }
+        let data = try Data(contentsOf: root.appending(path: "claude.json"))
+        let entries = try JSONDecoder().decode(Archive.self, from: data).entries
+        try expect(entries.count == 3 && entries.dropFirst().allSatisfy { $0.section?.headlines.isEmpty == true })
+        try expect(entries.last?.section?.historyContext?.source == .claudeLocalLogs)
+        try write(#"{"rate_limits":{"seven_day":{"used_percentage":10,"resets_at":\#(Int(now.timeIntervalSince1970)+7200)}}}"#)
+        await reopened.refresh()?.value
+        try expect(reopened.section?.headlines.map(\.fractionLeft) == [0.9] && !reopened.showingPreviousLimits)
+        let pending = reopened.refresh()
+        reopened.clearClaudeOnDisable()
+        await pending?.value
+        try expect(reopened.section == nil && launch().section == nil && !reopened.loading)
+        try write("{}")
+        await reopened.refresh(trigger: .providerEnabled)?.value
+        try expect(reopened.section?.glanceLine?.isEstimate == true && !reopened.showingPreviousLimits)
+        try write(sample)
+        await reopened.refresh()?.value
+        try expect(reopened.section == original)
+        try FileManager.default.removeItem(at: file)
+        await reopened.refresh()?.value
+        try expect(reopened.section?.glanceLine?.isEstimate == true && launch().section?.headlines.isEmpty == true)
+
+        // Simulate another writer exactly when aggregation starts, without a timer.
+        try write("{}")
+        let duringScan = ClaudeLogAggregator(root: logs, now: {
+            try? self.write(self.sample)
+            return self.now
+        })
+        let fresh = ClaudeUsageProvider(snapshotReader: .init(applicationSupport: root),
+                                        logAggregator: duringScan, now: { self.now })
+        let cold = UsageStore(provider: fresh, usesClaudeSnapshots: true)
+        await cold.refresh(trigger: .panelOpen)?.value
+        try expect(cold.section == original && !cold.showingPreviousLimits)
+    }
+
+    @MainActor
+    func disableDuringScan() async throws {
+        defer { try? FileManager.default.removeItem(at: root) }
+        try write("{}")
+        try FileManager.default.createDirectory(at: logs, withIntermediateDirectories: true)
+        // Hold the real aggregator at its clock read, after the first empty snapshot.
+        let started = AsyncStream<Void>.makeStream()
+        let resume = DispatchSemaphore(value: 0)
+        let aggregator = ClaudeLogAggregator(root: logs, now: {
+            started.continuation.yield(())
+            _ = resume.wait(timeout: .now() + 5)
+            return self.now
+        })
+        let source = ClaudeUsageProvider(snapshotReader: .init(applicationSupport: root),
+                                         logAggregator: aggregator, now: { self.now })
+        let responses = AsyncStream<ProviderSectionState>.makeStream()
+        let cache = SectionStateCache(fileURL: root.appending(path: "cache.json"))
+        let store = UsageStore(providerID: source.id, displayName: source.displayName, fetch: {
+            let result = await source.refresh()
+            // Observe the provider before the store discards a late result.
+            responses.continuation.yield(result)
+            started.continuation.finish()
+            return result
+        }, cache: cache, history: UsageHistory(directory: root), usesClaudeSnapshots: true)
+        guard let task = store.refresh(trigger: .panelOpen) else { throw Failure(line: #line) }
+        var scan = started.stream.makeAsyncIterator()
+        guard await scan.next() != nil else { throw Failure(line: #line) }
+        store.clearClaudeOnDisable()
+        try write(sample)
+        resume.signal()
+        await task.value
+        var results = responses.stream.makeAsyncIterator()
+        try expect(await results.next() == .unavailable)
+        try expect(task.isCancelled && store.section == nil && !store.loading)
+        try expect(cache.loadSections()["claude"] == nil)
+        try expect(!FileManager.default.fileExists(atPath: root.appending(path: "claude.json").path))
+        await store.refresh(trigger: .providerEnabled)?.value
+        try expect(store.section?.headlines.map(\.fractionLeft) == [0.8, 0.35])
     }
 
     @MainActor

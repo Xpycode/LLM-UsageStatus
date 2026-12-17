@@ -323,6 +323,9 @@ final class RefreshLineTests: XCTestCase {
                        "Claude snapshot · saved " + now.formatted(date: .omitted, time: .shortened))
         XCTAssertEqual(ProviderSectionView.snapshotCaption(savedAt: previousDay, now: now),
                        "Claude snapshot · saved " + previousDay.formatted(date: .abbreviated, time: .shortened))
+        XCTAssertEqual(ProviderSectionView.snapshotCaption(savedAt: previousDay, now: now, previous: true),
+                       "Previous limits · saved " + previousDay.formatted(date: .abbreviated, time: .shortened)
+                        + "\nAccount unverified")
     }
 
     func testUpdatingReplacesLastUpdatedWhileLoading() {

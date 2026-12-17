@@ -14,6 +14,10 @@ final class UsageStore: ObservableObject {
     @Published private(set) var isStale = false
     /// The provider's CLI or sign-in was absent at the latest refresh.
     @Published private(set) var isNotDetected = false
+    /// An earlier file, never evidence of a current Claude account or measurement.
+    @Published private(set) var showingPreviousLimits = false
+    private var generation = 0
+    private var refreshTask: Task<Void, Never>?
 
     /// Immutable identity for composition and section headers.
     let providerID: String
@@ -54,6 +58,7 @@ final class UsageStore: ObservableObject {
             switch cached.historyContext?.source {
             case .claudeStatusLine:
                 section = cached.forDisplay(at: Date())
+                showingPreviousLimits = section?.headlines.isEmpty == false
             case .claudeLocalLogs where cached.note == .claudeLimitsUnavailable:
                 section = cached
             default:
@@ -69,32 +74,71 @@ final class UsageStore: ObservableObject {
         section?.forDisplay(at: now)
     }
 
+    /// Turning Claude off is an explicit way to forget a previous account's
+    /// readings. An in-flight scan must not restore them after the toggle.
+    func clearClaudeOnDisable() {
+        guard usesClaudeSnapshots else { return }
+        generation += 1
+        refreshTask?.cancel()
+        refreshTask = nil
+        loading = false
+        section = nil
+        lastUpdated = nil
+        showingPreviousLimits = false
+        isStale = false
+        isNotDetected = false
+        error = nil
+        cache?.store(nil, for: providerID)
+    }
+
     /// Returns nil when a refresh is already in flight. The returned task can be
     /// awaited by callers that need completion; ordinary UI actions can ignore it.
     @discardableResult
     func refresh(trigger: UsageRefreshTrigger = .manual) -> Task<Void, Never>? {
         guard !loading else { return nil }
+        let started = generation
         loading = true
+        if usesClaudeSnapshots, section?.historyContext?.source == .claudeStatusLine,
+           section?.headlines.isEmpty == false {
+            showingPreviousLimits = true
+        }
 
-        return Task {
-            defer { loading = false }
-
+        let task = Task {
+            defer {
+                // Re-enabling can start a new refresh before the old one unwinds.
+                if started == generation {
+                    refreshTask = nil
+                    loading = false
+                }
+            }
+            guard !Task.isCancelled, started == generation else { return }
             let result = await fetch()
-            guard !Task.isCancelled else { return }
+            guard !Task.isCancelled, started == generation else { return }
             let observedAt = Date()
             switch result {
-            case .populated(let updated):
-                section = updated
-                lastUpdated = updated.lastUpdated
+            case .populated(let updated), .noActiveLimits(let updated):
+                // A valid partial snapshot replaces the whole previous one.
+                // Never merge sessions or move the saved time forward on an empty write.
+                if case .noActiveLimits = result, usesClaudeSnapshots,
+                   let previous = section, previous.historyContext?.source == .claudeStatusLine,
+                   previous.lastUpdated <= observedAt,
+                   !previous.forDisplay(at: observedAt).headlines.isEmpty {
+                    showingPreviousLimits = true
+                } else {
+                    showingPreviousLimits = false
+                    section = updated
+                    lastUpdated = updated.lastUpdated
+                    cache?.store(updated, for: providerID)
+                }
                 error = nil
                 isStale = false
                 isNotDetected = false
-                cache?.store(updated, for: providerID)
             case .notDetected:
                 // A missing Claude installation invalidates the previous snapshot.
                 if usesClaudeSnapshots, section != nil {
                     section = nil
                     lastUpdated = nil
+                    showingPreviousLimits = false
                     cache?.store(nil, for: providerID)
                 }
                 isNotDetected = true
@@ -109,5 +153,7 @@ final class UsageStore: ObservableObject {
             }
             await history?.record(providerID: providerID, state: result, trigger: trigger, observedAt: observedAt)
         }
+        refreshTask = task
+        return task
     }
 }

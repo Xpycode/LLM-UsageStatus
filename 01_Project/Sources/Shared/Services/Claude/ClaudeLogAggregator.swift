@@ -63,6 +63,7 @@ struct ClaudeLogAggregator: Sendable {
     /// Nonisolated and async, so enumeration and parsing always run off the main actor.
     func aggregate() async -> ClaudeLogResult {
         let windowStart = now().addingTimeInterval(-Self.window)
+        guard !Task.isCancelled else { return .unavailable }
         let manager = FileManager.default
         do {
             guard try root.resourceValues(forKeys: [.isDirectoryKey]).isDirectory == true else {
@@ -75,11 +76,16 @@ struct ClaudeLogAggregator: Sendable {
         }
 
         var scanFailed = false
-        guard let enumerator = manager.enumerator(at: root, includingPropertiesForKeys: [.isRegularFileKey],
+        guard !Task.isCancelled,
+              let enumerator = manager.enumerator(at: root, includingPropertiesForKeys: [.isRegularFileKey],
                                                  errorHandler: { _, _ in scanFailed = true; return true }) else {
             return .unavailable
         }
-        var files = enumerator.allObjects.compactMap { $0 as? URL }.filter { $0.pathExtension == "jsonl" }
+        var files: [URL] = []
+        while !Task.isCancelled, let entry = enumerator.nextObject() {
+            if let url = entry as? URL, url.pathExtension == "jsonl" { files.append(url) }
+        }
+        guard !Task.isCancelled else { return .unavailable }
         files.sort { $0.path < $1.path }
 
         var sessions: [ClaudeSessionUsage] = []
@@ -91,17 +97,21 @@ struct ClaudeLogAggregator: Sendable {
         // Check before accumulating so even the combined glance total fits.
         var remaining = Int.max
         for file in files {
+            guard !Task.isCancelled else { return .unavailable }
             var input = 0, output = 0, cacheCreation = 0, cacheRead = 0
             var lastActivity: Date?
             var fileMalformed = 0
 
             guard (try? file.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true,
+                  !Task.isCancelled,
                   let contents = try? Data(contentsOf: file) else {
                 scanFailed = true
                 continue
             }
             // Whole-file read, split per line; blank lines drop out, never counted malformed.
+            guard !Task.isCancelled else { return .unavailable }
             for line in contents.split(separator: 0x0A) {
+                guard !Task.isCancelled else { return .unavailable }
                 if Self.isBlank(line) { continue }
                 guard let object = (try? JSONSerialization.jsonObject(with: line)) as? [String: Any] else {
                     fileMalformed += 1

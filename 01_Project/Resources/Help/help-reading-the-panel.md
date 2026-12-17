@@ -22,6 +22,7 @@ Small lines at the bottom of each section tell you its state:
 - **Updating…** — a refresh is in progress. It takes the place of the Last updated line until the refresh finishes.
 - **Update failed · showing previous values** — the last refresh failed. Previous values stay on screen until replaced. Claude gauges also disappear at their reset. Close and reopen the panel to try again.
 - **Last updated** — when the values were last fetched. For Claude snapshots, the saved time refers to the local file.
+- **Previous limits** — Claude Code is showing an earlier reading with its original save time. This can happen when an idle session saves no limits. **Account unverified** means the HUD cannot confirm which account supplied those limits.
 - **Reset time passed · awaiting updated usage** — a reset time has passed and fresh numbers have not arrived yet.
 
 ## Section states

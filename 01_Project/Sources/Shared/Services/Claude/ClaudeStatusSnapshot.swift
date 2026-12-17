@@ -30,22 +30,22 @@ struct ClaudeStatusSnapshotReader: Sendable {
         self.applicationSupport = applicationSupport
     }
 
-    func read(now: Date = Date()) async -> Outcome {
-        await Task.detached(priority: .utility) {
-            var fallback = Outcome.absent
-            for folder in ["LLM-UsageStatus", "Nudge"] {
-                let url = applicationSupport.appending(path: "\(folder)/claude-status.json", directoryHint: .notDirectory)
-                let result = Self.readFile(url, now: now)
-                switch result {
-                case .snapshot: return result
-                case .readError: fallback = .readError
-                case .invalid where fallback != .readError: fallback = .invalid
-                case .empty where fallback == .absent: fallback = .empty
-                default: break
-                }
+    // Keep file work in the refresh task so disabling Claude cancels both reads.
+    nonisolated func read(now: Date = Date()) async -> Outcome {
+        var fallback = Outcome.absent
+        for folder in ["LLM-UsageStatus", "Nudge"] {
+            let url = applicationSupport.appending(path: "\(folder)/claude-status.json", directoryHint: .notDirectory)
+            guard !Task.isCancelled else { return .readError }
+            let result = Self.readFile(url, now: now)
+            switch result {
+            case .snapshot: return result
+            case .readError: fallback = .readError
+            case .invalid where fallback != .readError: fallback = .invalid
+            case .empty where fallback == .absent: fallback = .empty
+            default: break
             }
-            return fallback
-        }.value
+        }
+        return fallback
     }
 
     private static func readFile(_ url: URL, now: Date) -> Outcome {
@@ -63,6 +63,7 @@ struct ClaudeStatusSnapshotReader: Sendable {
         var data = Data()
         var buffer = [UInt8](repeating: 0, count: 16_384)
         while true {
+            guard !Task.isCancelled else { return .readError }
             let count = Darwin.read(fd, &buffer, min(buffer.count, maximumBytes + 1 - data.count))
             if count < 0 && errno == EINTR { continue }
             guard count >= 0 else { return .readError }

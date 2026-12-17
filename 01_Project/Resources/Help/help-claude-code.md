@@ -8,7 +8,11 @@ After Claude Code replies on this Mac, reopen the panel. Each available gauge sh
 
 The snapshot time tells you when the file was saved. A timer can rewrite the same numbers while Claude Code is idle. Opening the panel rereads the file without requesting a server update. Activity on other devices may be missing until your next local response. The HUD cannot distinguish Claude accounts.
 
-Either window can be missing, even after a reply. With neither available, look for a waiting message or estimated sessions and tokens from the last seven days of local logs. These totals cannot tell you how much allowance remains.
+Several sessions can write to the same file. If an idle session saves no limits, **Previous limits** shows the last reading the HUD saw, with its original save time. Each gauge disappears at its reset. A new reading with even one active gauge replaces the entire previous reading.
+
+**Account unverified** means the previous reading could belong to another account. When switching accounts, turn Claude Code off in HUD Settings to clear the saved display. Turn it back on after the new account has supplied a reading. This preserves usage history and leaves the status line files alone.
+
+Without a usable reading, look for a waiting message or estimated sessions and tokens from the last seven days of local logs. These totals cannot tell you how much allowance remains.
 
 ## If you use Nudge
 

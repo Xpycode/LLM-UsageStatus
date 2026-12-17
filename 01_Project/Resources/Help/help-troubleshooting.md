@@ -29,9 +29,11 @@ The app could not reach its update feed on GitHub, for example because you are o
 
 Quit the app, download the latest disk image from GitHub Releases, and drag the app onto your Applications folder again. If you unpack a zip copy of the app yourself, use Finder or `ditto -x -k`, not `unzip`: `unzip` can break the signature of the update component inside the app.
 
-## Claude Code shows estimates or a missing gauge
+## Claude Code shows previous limits, estimates or a missing gauge
 
-Reopen the panel after Claude Code replies on this Mac. A session can omit either limit. Check the Claude Code topic for Nudge, optional capture and how to remove an old capture file that takes priority over Nudge.
+Reopen the panel after Claude Code replies on this Mac. If another session saved no limits, **Previous limits** can stay visible until the gauges reset. A reading with even one active gauge replaces the previous reading in full.
+
+If you switched accounts, turn Claude Code off in Settings to clear the saved display. Turn it back on after the new account supplies a reading. See Claude Code for Nudge, optional capture and how to remove an old capture file that takes priority over Nudge.
 
 ## Something looks stuck
 

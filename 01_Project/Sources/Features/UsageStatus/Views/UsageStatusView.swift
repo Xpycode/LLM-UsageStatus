@@ -143,9 +143,9 @@ struct ProviderSectionView: View {
                     SectionHeadlineView(headline: headline, now: now)
                 }
                 if isSnapshot {
-                    Text(Self.snapshotCaption(savedAt: section.lastUpdated, now: now))
+                    Text(Self.snapshotCaption(savedAt: section.lastUpdated, now: now, previous: store.showingPreviousLimits))
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(store.showingPreviousLimits ? Color.primary : Color.secondary)
                 }
             } else if let glance = section.glanceLine {
                 // No utilization window (e.g. Vibe without a budget): one
@@ -221,9 +221,11 @@ struct ProviderSectionView: View {
     }
 
     // Status-line timers may save unchanged usage, so this is strictly the file time.
-    nonisolated static func snapshotCaption(savedAt: Date, now: Date) -> String {
+    nonisolated static func snapshotCaption(savedAt: Date, now: Date, previous: Bool = false) -> String {
         let today = Calendar.current.isDate(savedAt, inSameDayAs: now)
-        return "Claude snapshot · saved " + savedAt.formatted(date: today ? .omitted : .abbreviated, time: .shortened)
+        let stamp = savedAt.formatted(date: today ? .omitted : .abbreviated, time: .shortened)
+        if previous { return "Previous limits · saved \(stamp)\nAccount unverified" }
+        return "Claude snapshot · saved " + stamp
     }
 
     /// Meters without a same-label headline: small lines while collapsed, bars when expanded.
@@ -283,7 +285,7 @@ struct ProviderSectionView: View {
             lines.append("\(deadline.label): resets \(deadline.date.formatted(date: .abbreviated, time: .shortened))")
         }
         if !headlines.isEmpty, section.historyContext?.source == .claudeStatusLine {
-            lines.append(Self.snapshotCaption(savedAt: section.lastUpdated, now: now))
+            lines.append(Self.snapshotCaption(savedAt: section.lastUpdated, now: now, previous: store.showingPreviousLimits))
         }
         return lines.joined(separator: "\n")
     }

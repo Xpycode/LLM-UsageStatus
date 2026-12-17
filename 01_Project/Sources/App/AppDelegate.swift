@@ -67,6 +67,9 @@ import os
     /// A provider turned on while the panel is open shows its cached section at once and refreshes.
     private func enabledProvidersChanged(_ enabled: Set<String>) {
         let added = enabled.subtracting(knownEnabled)
+        if knownEnabled.contains("claude"), !enabled.contains("claude") {
+            stores.first { $0.providerID == "claude" }?.clearClaudeOnDisable()
+        }
         knownEnabled = enabled
         guard panel.isVisible, !added.isEmpty else { return }
         enabledStores(in: added).forEach { $0.refresh(trigger: .providerEnabled) }

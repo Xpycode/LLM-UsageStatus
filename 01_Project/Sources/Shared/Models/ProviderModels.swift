@@ -33,6 +33,9 @@ enum ProviderSectionState: Equatable, Sendable {
     case unavailable
     /// Fresh values are available.
     case populated(ProviderSection)
+    /// A snapshot exists but has no active limits. The payload is the actual
+    /// fallback observation, even if the HUD can still show earlier gauges.
+    case noActiveLimits(ProviderSection)
 
     /// Pre-approved copy for the not-detected state, rendered under the
     /// provider's section title.

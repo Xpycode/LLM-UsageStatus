@@ -6,7 +6,8 @@ Open Settings from the right-click menu (**Settings…**), or press **Command-Co
 
 The first section has one checkbox per provider: **Codex**, **Claude Code** and **Mistral Vibe**. All three are on by default, and your choice is remembered across restarts.
 
-- A provider that is off is hidden from the panel, and the app does not read its files, its sign-in or its usage service. To stop an optional Claude Code capture script too, follow the removal steps in the Claude Code topic.
+- Turning a provider off hides its section and stops the HUD from reading that provider's data.
+- Turning Claude Code off also cancels a refresh in progress and clears the saved display. Usage history and independent capture scripts are unaffected. See Claude Code for instructions on removing optional capture.
 - Its right-click items are hidden too: **Show 5-hour limit** while Codex is off, and **Set Vibe Monthly Budget…** while Mistral Vibe is off.
 - With all three off, the panel shows "All providers are off. Turn them on in Settings."
 - Turning a provider back on while the panel is showing brings its section back and refreshes it.

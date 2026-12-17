@@ -52,7 +52,7 @@ actor UsageHistory {
             let outcome: Outcome
             let section: ProviderSection?
             switch state {
-            case .populated(let value): outcome = .success; section = value
+            case .populated(let value), .noActiveLimits(let value): outcome = .success; section = value
             case .unavailable: outcome = .unavailable; section = nil
             case .notDetected: outcome = .notDetected; section = nil
             }

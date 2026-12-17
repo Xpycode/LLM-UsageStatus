@@ -4,6 +4,19 @@ Durable, project-specific decisions. Newest first.
 
 ---
 
+## 2026-12-17 — Keep previous Claude limits through empty status line updates
+
+Concurrent Claude sessions can overwrite the same file. An idle session repeatedly
+saved no limits between writes from an active session. If the file is empty of
+active limits, check again after scanning local logs. Keep any unexpired gauges
+from the last observed status line reading with their original save time and an
+account warning. History records the actual fallback observation. A valid partial
+reading replaces all previous gauges. Never fill gaps from another reading.
+
+Claude supplies no reliable account identity. Turning Claude off also clears the
+HUD's cached section and invalidates pending refreshes. This changes the earlier
+disable behavior. Usage history and independently written snapshots stay intact.
+
 ## 2026-12-12 — Use local Claude Code status line limits
 
 Repeated Keychain prompts made the Claude OAuth reader disruptive. The cause remains

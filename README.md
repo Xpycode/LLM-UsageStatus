@@ -99,8 +99,13 @@ It never combines files. An idle timer can change the save time without
 updating usage. The HUD makes no independent Claude request, so activity on
 other devices may be missing until your next local response. Each gauge
 disappears at its reset. Neither a missing window nor a reset implies 100%
-left. Without either window, the HUD can show estimated local sessions and
-tokens over seven days. The status line supplies no separate Fable allowance.
+left. When another session writes an empty snapshot, the HUD labels the last
+unexpired reading **Previous limits** and keeps its original save time. Claude
+accounts cannot be verified. Turning Claude off in Settings cancels the current
+refresh and clears the cached display without removing history or changing the
+status line. Any valid new reading replaces all previous gauges. Without a
+usable reading, the HUD can show estimated local sessions and tokens over
+seven days. The status line supplies no separate Fable allowance.
 
 Disabling Claude in the HUD leaves independent scripts running. To stop
 capture or switch back to Nudge, undo the optional setup and remove only the
@@ -108,9 +113,10 @@ first file after old sessions stop writing it.
 
 ### Local usage history
 
-Every provider refresh records its result locally: a successful refresh saves the full
-section (including expanded details, numeric gauges, resets and estimate labels), with
-unformatted numeric quantities and source information alongside it. Failures are separate
+Each completed refresh records what the provider returned, including expanded
+details, numeric gauges, resets, estimate labels and source information. When
+Claude shows previous limits, history records the fallback observation without
+counting the previous gauges as a new reading. Failures are separate
 events without copied stale values. Each record distinguishes the observation time from
 the timestamp of the underlying data and identifies why the refresh happened.
 
