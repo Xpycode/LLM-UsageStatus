@@ -23,5 +23,6 @@
     "All five deployed website files verified over HTTPS. Atlas read version 0.5.1 on the published product page."
   ],
   "publicationCI": "https://github.com/Xpycode/LLM-UsageStatus/actions/runs/50078625833",
-  "installedUpdate": "Not exercised"
+  "publicationCIResult": "Runner capacity failure before any test steps ran",
+  "installedUpdate": "User confirmed the update to 0.5.1 worked on their main account."
 }
