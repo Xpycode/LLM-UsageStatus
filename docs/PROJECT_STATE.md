@@ -11,13 +11,14 @@ Swift/SwiftUI, macOS 15+, XcodeGen, non-sandboxed; Developer ID-signed and notar
 
 ## Now
 
-- **Current public release:** [0.5.0 (500)](https://github.com/Xpycode/LLM-UsageStatus/releases/tag/v0.5.0), published 13 December 2026. Claude now reads local snapshots without Keychain access.
-- **Distribution:** Signed and notarized universal app and DMG. GitHub, Sparkle, Homebrew and the website verified. The release receipt records checksums and source versions.
-- **Unreleased:** On `fix/claude-session-limits`, Claude retains labeled, unexpired readings through empty snapshots and cancels reads when disabled. No active implementation plan.
-- **Next:** 0.5.1 (501) is packaged and ready for a publication decision. Apple accepted the app and DMG built from 3565a45. Both tickets were stapled, Gatekeeper accepted both artifacts, and the ZIP and DMG checksums passed. The notarized app launched in Atlas. The public release remains 0.5.0.
+- **Current public release:** [0.5.1 (501)](https://github.com/Xpycode/LLM-UsageStatus/releases/tag/v0.5.1), published 17 December 2026. Claude retains unexpired limits through empty updates and cancels pending reads when disabled.
+- **Distribution:** Verified the notarized DMG through GitHub, Sparkle, Homebrew and the website. No active implementation plan.
+- **Next:** Installed-copy upgrade acceptance remains open.
 - **Deferred:** 4 open Backlog items (#14–#16, #19) and 3 unplanned Inbox observations/ideas; historical mapped/completed entries remain for reference.
 
 ## Recent
+
+- 2026-12-17: Published 0.5.1 after 269 hosted tests and the revised Help check passed.
 
 - 2026-12-17: Fixed a post-disable Claude snapshot read found in release review. All 269 isolated tests and six offline checks passed. The universal Release build passed. A pending action in another Atlas session blocked the hosted run and revised Help check.
 - 2026-12-17: Reproduced an idle Claude session overwriting both limits every 15 seconds. Atlas verified retention across relaunch and replacement by a weekly-only reading. The user accepted the live collapsed and expanded gauges.
@@ -28,5 +29,5 @@ Swift/SwiftUI, macOS 15+, XcodeGen, non-sandboxed; Developer ID-signed and notar
 ## Handoff
 
 - Current handoff: [2026-12-17 — Claude limits and remaining checks](sessions/2026-12-17.md#resume).
-- Publication receipt: [0.5.0 evidence](verification/2026-12-13-v0.5.0/publication.json).
+- Publication receipt: [0.5.1 evidence](verification/2026-12-17-v0.5.1/publication.json).
 - Decisions: `docs/decisions.md`; backlog: `docs/TASKS.md`.

@@ -1,0 +1,27 @@
+{
+  "version": "0.5.1",
+  "build": 501,
+  "sourceCommit": "3565a4541f148904f46bac5fb80ec8785d634e6a",
+  "publicationCommit": "be0fe7c005e51eabe1bd539dad9c8015b0aa2e50",
+  "websiteCommit": "bf16b40",
+  "dmgBytes": 4552667,
+  "dmgSHA256": "55a4f69055fd3dcf46641116cd28332f7f1cf7b59d0a6d10f9c8bd237332fc90",
+  "appNotarization": {
+    "message": "Processing complete",
+    "status": "Accepted",
+    "id": "8c8db9e1-6e06-401e-9cb7-4f9ba0452395"
+  },
+  "dmgNotarization": {
+    "status": "Accepted",
+    "message": "Processing complete",
+    "id": "2eff5fb7-2308-42f5-8c2f-3e0bfc7e4246"
+  },
+  "checks": [
+    "GitHub asset and website downloads (direct and dl.php) matched the packaged DMG.",
+    "Canonical live appcast matched and its Ed25519 signature verified against the packaged public key.",
+    "Homebrew style, fetch, livecheck and online audit passed.",
+    "All five deployed website files verified over HTTPS. Atlas read version 0.5.1 on the published product page."
+  ],
+  "publicationCI": "https://github.com/Xpycode/LLM-UsageStatus/actions/runs/50078625833",
+  "installedUpdate": "Not exercised"
+}
