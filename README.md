@@ -6,16 +6,17 @@
   ![macOS](https://img.shields.io/badge/macOS-15%2B-blue)
   ![Swift](https://img.shields.io/badge/Swift-6.0-orange)
   ![License](https://img.shields.io/badge/license-MIT-green)
-  ![Version](https://img.shields.io/badge/version-0.5.0-brightgreen)
-  [![Download](https://img.shields.io/badge/Download-v0.5.0-blue?style=flat-square)](https://github.com/Xpycode/LLM-UsageStatus/releases/latest)
+  ![Version](https://img.shields.io/badge/version-0.5.1-brightgreen)
+  [![Download](https://img.shields.io/badge/Download-v0.5.1-blue?style=flat-square)](https://github.com/Xpycode/LLM-UsageStatus/releases/latest)
   [![Homebrew](https://img.shields.io/badge/Homebrew-Install-FBB040?logo=homebrew&logoColor=white)](#install-with-homebrew)
   ![Downloads](https://img.shields.io/github/downloads/Xpycode/LLM-UsageStatus/total?style=flat-square)
 
 </div>
 
-## What's New in Version 0.5.0
+## What's New in Version 0.5.1
 
-- **Claude Code without Keychain prompts.** The HUD reads local status line snapshots and no longer contacts Claude’s usage service.
+- Claude gauges survive empty updates from idle sessions. Previous readings show their original save time and expire at reset.
+- Turning Claude Code off cancels the refresh and clears the saved display while preserving usage history.
 - **Upgrading from 0.4.0?** If Nudge already saves snapshots, keep your setup. Otherwise, [set up optional capture](#claude-code-snapshots) to see the gauges.
 - Reopen the panel after Claude Code replies on this Mac. Other devices’ activity may take time to appear. The status line supplies no separate Fable gauge. Existing history is preserved.
 
@@ -243,8 +244,8 @@ Download the notarized disk image from
 [apps site](https://apps.lucesumbrarum.com/dl.php?app=llm-usagestatus)
 (macOS 15 or newer, Apple silicon and Intel).
 
-SHA-256 of `LLM-UsageStatus-0.5.0.dmg`:
-`db4786221e1b71c404c740ac59b087e89bfaa7a380e86f2cae0e6b5a9abe576b`
+SHA-256 of `LLM-UsageStatus-0.5.1.dmg`:
+`55a4f69055fd3dcf46641116cd28332f7f1cf7b59d0a6d10f9c8bd237332fc90`
 
 1. Optionally check the download: `shasum -a 256 <file>` should print the value above.
 2. Quit any older copy of LLM Usage Status normally.
