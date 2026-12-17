@@ -14,7 +14,7 @@ Swift/SwiftUI, macOS 15+, XcodeGen, non-sandboxed; Developer ID-signed and notar
 - **Current public release:** [0.5.0 (500)](https://github.com/Xpycode/LLM-UsageStatus/releases/tag/v0.5.0), published 13 December 2026. Claude now reads local snapshots without Keychain access.
 - **Distribution:** Signed and notarized universal app and DMG. GitHub, Sparkle, Homebrew and the website verified. The release receipt records checksums and source versions.
 - **Unreleased:** On `fix/claude-session-limits`, Claude retains labeled, unexpired readings through empty snapshots and cancels reads when disabled. No active implementation plan.
-- **Next:** Finish the [0.5.1 review follow-up](TASKS.md#051-review-follow-up--2026-12-17) with the app-hosted suite and an on-screen Help check when Atlas is available. The prototype shown by the user predates the cancellation fix. No 0.5.1 release has been published.
+- **Next:** Prepare the clean-source release build for packaging and notarization. Local universal 0.5.1 (501) passed Developer ID verification and launched in Atlas. All 269 hosted tests and the Debug Help check passed before versioning. The public release remains 0.5.0.
 - **Deferred:** 4 open Backlog items (#14–#16, #19) and 3 unplanned Inbox observations/ideas; historical mapped/completed entries remain for reference.
 
 ## Recent

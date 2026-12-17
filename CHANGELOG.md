@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.5.1] - Unreleased
+
+### Fixed
+
+- When an idle Claude Code session saves an empty snapshot, the HUD keeps
+  unexpired gauges and shows their original save time. It labels the account
+  as unverified. A new reading replaces the previous gauges.
+- Turning Claude Code off cancels an in-progress refresh and clears the saved
+  display. Usage history stays on this Mac.
+
 ## [0.5.0] - 2026-12-13
 
 ### Changed
