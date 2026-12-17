@@ -4,6 +4,15 @@
 
 None.
 
+## 0.5.1 review follow-up · 2026-12-17
+
+- [x] Release blocker fixed. Disabling Claude during a transcript scan previously suppressed publication but still read a later snapshot. The HUD now cancels the refresh and checks cancellation during file access. The regression failed before the fix and passed afterward, including re-enabling Claude.
+- [x] Help explains previous limits, the original save time, account uncertainty and clearing the cached display without removing history. Both bundles match the source topics.
+- [x] Local validation. All 269 isolated XCTest cases and six offline checks passed. The original reproduction also passed 20 consecutive repeats. Debug, test compilation and universal Release builds passed. Packaged integration passed in both configurations.
+- [ ] Run the prebuilt hosted suite and check the revised Help on screen in Atlas after the shared helper recovers. Another session's unresolved action prevented both checks. No desktop-hosted tests ran.
+
+Local validation logs and products are under `/Users/sim/ProgrammingProjects/1-macOS/LLM-UsageStatus/01_Project/build/Fix051-1797514053972`. The isolated suite used the compiled test bundle and a separate defaults domain without starting the app delegate. The Debug and Release validation builds still identify as 0.5.0 (500).
+
 ## Previous releases
 
 - [Claude usage without Keychain prompts](plans/2026-12-12-claude-statusline/IMPLEMENTATION_PLAN.md) — accepted 2026-12-12, 7/7 tasks and all three gates complete. Published in 0.5.0 on 2026-12-13.
